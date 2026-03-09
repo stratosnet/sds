@@ -3,6 +3,8 @@ package crypto
 import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
+	cryptorand "crypto/rand"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"math/big"
@@ -82,4 +84,22 @@ func FromECDSAPub(pub *ecdsa.PublicKey) []byte {
 		return nil
 	}
 	return elliptic.Marshal(S256(), pub.X, pub.Y)
+}
+
+// RandUint32 returns a cryptographically random uint32.
+func RandUint32() (uint32, error) {
+	var buf [4]byte
+	if _, err := cryptorand.Read(buf[:]); err != nil {
+		return 0, err
+	}
+	return binary.BigEndian.Uint32(buf[:]), nil
+}
+
+// RandUint64 returns a cryptographically random uint64.
+func RandUint64() (uint64, error) {
+	var buf [8]byte
+	if _, err := cryptorand.Read(buf[:]); err != nil {
+		return 0, err
+	}
+	return binary.BigEndian.Uint64(buf[:]), nil
 }

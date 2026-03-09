@@ -245,7 +245,7 @@ func OpenTmpFile(fileHash, fileName string) (*os.File, error) {
 		return nil, errors.Wrap(err, "failed checking path")
 	}
 	if !exist {
-		if err = os.MkdirAll(folderPath, os.ModePerm); err != nil {
+		if err = os.MkdirAll(folderPath, 0700); err != nil {
 			return nil, errors.Wrap(err, "failed creating dir")
 		}
 	}
@@ -788,7 +788,7 @@ func CreateFolderAndReopenFile(folderPath, fileName string) (*os.File, error) {
 		return nil, errors.Wrap(err, "failed checking folder existence")
 	}
 	if !exist {
-		if err = os.MkdirAll(folderPath, os.ModePerm); err != nil {
+		if err = os.MkdirAll(folderPath, 0700); err != nil {
 			return nil, errors.Wrap(err, "failed creating folder")
 		}
 	}

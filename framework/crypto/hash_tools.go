@@ -27,14 +27,14 @@ const (
 
 func CalcCRC32(data []byte) uint32 {
 	iEEE := crc32.NewIEEE()
-	_, _ = io.WriteString(iEEE, string(data))
+	_, _ = iEEE.Write(data)
 	return iEEE.Sum32()
 }
 
 func CalcCRC32OfSlices(data [][]byte) uint32 {
 	iEEE := crc32.NewIEEE()
 	for _, d := range data {
-		_, _ = io.WriteString(iEEE, string(d))
+		_, _ = iEEE.Write(d)
 	}
 	return iEEE.Sum32()
 }
@@ -48,7 +48,9 @@ func CalcFileMD5(filePath string) ([]byte, error) {
 		_ = file.Close()
 	}()
 	MD5 := md5.New()
-	_, _ = io.Copy(MD5, file)
+	if _, err := io.Copy(MD5, file); err != nil {
+		return nil, err
+	}
 	return MD5.Sum(nil), nil
 }
 
@@ -59,8 +61,11 @@ func CalcMD5OfSplitFiles(filePath []string) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		defer file.Close()
-		_, _ = io.Copy(MD5, file)
+		_, err = io.Copy(MD5, file)
+		file.Close()
+		if err != nil {
+			return nil, err
+		}
 	}
 	return MD5.Sum(nil), nil
 }
@@ -72,8 +77,8 @@ func CalcFileKeccak(filePath string) (mh.Multihash, error) {
 	}
 	defer file.Close()
 
-	sliceKeccak256, _ := mh.SumStream(file, mh.KECCAK_256, hashLen)
-	return sliceKeccak256, nil
+	sliceKeccak256, err := mh.SumStream(file, mh.KECCAK_256, hashLen)
+	return sliceKeccak256, err
 }
 
 func CalcKeccakOfSplitFiles(files []string) []byte {
@@ -100,7 +105,9 @@ func CalcFileCRC32(filePath string) (uint32, error) {
 		_ = file.Close()
 	}()
 	iEEE := crc32.NewIEEE()
-	_, _ = io.Copy(iEEE, file)
+	if _, err := io.Copy(iEEE, file); err != nil {
+		return 0, err
+	}
 	return iEEE.Sum32(), nil
 }
 
@@ -144,7 +151,10 @@ func CalcHashBytes(data []byte) []byte {
 }
 
 func CalcSliceHash(data []byte, fileHash string, sliceNumber uint64) (string, error) {
-	fileCid, _ := cid.Decode(fileHash)
+	fileCid, err := cid.Decode(fileHash)
+	if err != nil {
+		return "", errors.New("CalcSliceHash: failed to decode file hash")
+	}
 	fileKeccak256 := fileCid.Hash()
 	sliceNumBytes := uint64ToBytes(sliceNumber)
 	data = append(sliceNumBytes, data...)

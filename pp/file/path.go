@@ -80,7 +80,7 @@ func getSlicePath(hash string) (string, error) {
 		return "", errors.Wrap(err, "failed checking path")
 	}
 	if !exist {
-		if err = os.MkdirAll(path, os.ModePerm); err != nil {
+		if err = os.MkdirAll(path, 0700); err != nil {
 			return "", errors.Wrap(err, "failed creating dir")
 		}
 	}
@@ -99,7 +99,7 @@ func getVerifySlicePath(hash string) (string, error) {
 		return "", errors.Wrap(err, "failed checking path")
 	}
 	if !exist {
-		if err = os.MkdirAll(path, os.ModePerm); err != nil {
+		if err = os.MkdirAll(path, 0700); err != nil {
 			return "", errors.Wrap(err, "failed creating dir")
 		}
 	}
@@ -122,7 +122,7 @@ func PathExists(path string) (bool, error) {
 func IsFile(f string) (bool, error) {
 	fi, e := os.Stat(f)
 	if e != nil {
-		return false, fmt.Errorf("IsFile: error open path %v ", e)
+		return false, fmt.Errorf("IsFile: error open path %w ", e)
 	}
 	return !fi.IsDir(), nil
 }
@@ -132,7 +132,7 @@ func EscapePath(param []string) string {
 	operatingSystem := runtime.GOOS
 	newStr := ""
 	if operatingSystem == "linux" || operatingSystem == "darwin" {
-		for i := 0; i < len(param); i++ {
+		for i := range len(param) {
 			str := param[i]
 			if str != "" {
 				if str[len(str)-1:] == `\` {
@@ -146,10 +146,10 @@ func EscapePath(param []string) string {
 				newStr += " "
 			}
 		}
-		newStr = strings.Replace(newStr, `\`, "", -1)
+		newStr = strings.ReplaceAll(newStr, `\`, "")
 	} else {
 		// Windows
-		for i := 0; i < len(param); i++ {
+		for i := range len(param) {
 			str := param[i]
 			newStr += str
 			newStr += " "

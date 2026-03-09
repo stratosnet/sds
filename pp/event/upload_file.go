@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"math"
-	"math/rand"
 	"net/http"
 	"strconv"
 	"strings"
@@ -302,7 +301,7 @@ func uploadTaskHandler(ctx context.Context, fileHash string) error {
 }
 
 func UploadPause(ctx context.Context, fileHash, reqID string, w http.ResponseWriter) {
-	p2pserver.GetP2pServer(ctx).RangeCachedConn("upload#"+fileHash, func(k, v interface{}) bool {
+	p2pserver.GetP2pServer(ctx).RangeCachedConn("upload#"+fileHash, func(k, v any) bool {
 		conn := v.(*cf.ClientConn)
 		conn.ClientClose(true)
 		pp.DebugLog(ctx, "UploadPause", conn)
@@ -314,11 +313,17 @@ func UploadPause(ctx context.Context, fileHash, reqID string, w http.ResponseWri
 }
 
 func encryptSliceData(rawData []byte) ([]byte, error) {
-	hdKeyNonce := rand.Uint32()
+	hdKeyNonce, err := crypto.RandUint32()
+	if err != nil {
+		return nil, err
+	}
 	if hdKeyNonce > hdkey.HardenedKeyStart {
 		hdKeyNonce -= hdkey.HardenedKeyStart
 	}
-	aesNonce := rand.Uint64()
+	aesNonce, err := crypto.RandUint64()
+	if err != nil {
+		return nil, err
+	}
 
 	key, err := hdkey.MasterKeyForSliceEncryption(setting.WalletPrivateKey.Bytes(), hdKeyNonce)
 	if err != nil {
@@ -373,7 +378,7 @@ func (UploadStreamFileHandler) PreUpload(ctx context.Context, filePath, encrypti
 	fileSize := uint64(info.Size())
 	fileHash := file.GetFileHashForVideoStream(filePath, encryptionTag)
 
-	videoSegmentNum := math.Sqrt(10*math.Max(1, float64(fileSize)/float64(setting.DefaultSliceBlockSize)) - 9)
+	videoSegmentNum := math.Sqrt(10*max(1, float64(fileSize)/float64(setting.DefaultSliceBlockSize)) - 9)
 	sliceDuration := math.Ceil(float64(duration) / videoSegmentNum)
 	sliceCount := uint64(math.Ceil(float64(duration)/sliceDuration)) + setting.DefaultHlsSegmentBuffer + 1
 

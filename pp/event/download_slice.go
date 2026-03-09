@@ -3,7 +3,6 @@ package event
 // Author j cc
 import (
 	"context"
-	"math"
 	"strconv"
 	"sync"
 	"time"
@@ -478,7 +477,7 @@ func receivedSlice(ctx context.Context, target *protos.RspDownloadSlice, fInfo *
 	totalCostTime := DownRecvCostTimeMap.AddCostTime(tkSlice, int64(0))
 	reportReq := SendReportDownloadResult(ctx, target, totalCostTime, false)
 	metrics.StoredSliceCount.WithLabelValues("download").Inc()
-	instantInboundSpeed := float64(target.SliceSize) / math.Max(float64(totalCostTime), 1)
+	instantInboundSpeed := float64(target.SliceSize) / max(float64(totalCostTime), 1)
 	metrics.InboundSpeed.WithLabelValues(reportReq.OpponentP2PAddress).Set(instantInboundSpeed)
 	DownRecvCostTimeMap.DeleteRecord(tkSlice)
 }
@@ -645,7 +644,7 @@ func handleDownloadSend(tkSlice TaskSlice, costTime int64) {
 			queuedReport := val.(QueuedDownloadReportToSP)
 			// report download slice result
 			reportReq := SendReportDownloadResult(queuedReport.context, queuedReport.response, newCostTimeStat.TotalCostTime, true)
-			instantOutboundSpeed := float64(queuedReport.response.SliceSize) / math.Max(float64(newCostTimeStat.TotalCostTime), 1)
+			instantOutboundSpeed := float64(queuedReport.response.SliceSize) / max(float64(newCostTimeStat.TotalCostTime), 1)
 			metrics.OutboundSpeed.WithLabelValues(reportReq.OpponentP2PAddress).Set(instantOutboundSpeed)
 			// set task status as finished
 			task.DownloadSliceTaskMap.Store(tkSlice.TkSliceUID, true)

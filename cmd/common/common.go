@@ -84,7 +84,7 @@ func NodePreRunE(cmd *cobra.Command, _ []string) error {
 	}
 
 	if _, err := os.Stat(setting.Config.Home.PeersPath); os.IsNotExist(err) {
-		if err = os.Mkdir(setting.Config.Home.PeersPath, os.ModePerm); err != nil {
+		if err = os.Mkdir(setting.Config.Home.PeersPath, 0700); err != nil {
 			return errors.Wrap(err, "Couldn't create PP list directory")
 		}
 	}

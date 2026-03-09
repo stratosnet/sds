@@ -2,11 +2,8 @@ package file
 
 import (
 	"context"
-	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -48,70 +45,65 @@ func StopClearTmpFileJob() {
 }
 
 func clearTmpSlices(ctx context.Context) {
-	baseTmpFolderPath := GetTmpFileFolderPath("")
-	baseDir := filepath.Join(baseTmpFolderPath)
+	baseDir := GetTmpFileFolderPath("")
 
-	// check if the folder exists
-	_, error := os.Stat(baseDir)
-	if os.IsNotExist(error) {
-		utils.DebugLog(baseDir, " does not exist")
-		return
-	}
-
-	excludedDir := "logs"
-	exist, err := PathExists(baseDir)
-	if err != nil || !exist {
-		return
-	}
-
-	// Shell command to iterate and delete subfolders based on conditions
-	cmdString := fmt.Sprintf(`
-	find %s -mindepth 1 -maxdepth 1 -type d ! -name %s | while read -r dir; do
-    total_files=$(find "$dir" -type f | wc -l)
-    old_files=$(find "$dir" -type f -atime +%s | wc -l)
-    if [ "$old_files" -eq "$total_files" ] && [ "$total_files" -ne 0 ]; then
-        rm -rf "$dir"
-    fi
-	done
-	`, baseDir, excludedDir, strconv.Itoa(DEFAULT_EXP_THRESHOLD))
-	//pp.DebugLogf(ctx, "command to clear tmp slices: \n%s", cmdString)
-	// Execute the command
-	cmd := exec.Command("sh", "-c", cmdString)
-	out, err := cmd.CombinedOutput()
+	entries, err := os.ReadDir(baseDir)
 	if err != nil {
-		fmt.Printf("Failed to execute command: %s\n", err)
+		utils.DebugLog(baseDir, " does not exist or cannot be read")
 		return
 	}
 
-	// Print output (if any)
-	fmt.Println(string(out))
+	expThreshold := time.Duration(DEFAULT_EXP_THRESHOLD) * 24 * time.Hour
+
+	for _, entry := range entries {
+		if !entry.IsDir() || entry.Name() == "logs" {
+			continue
+		}
+		subDir := filepath.Join(baseDir, entry.Name())
+		totalFiles := 0
+		oldFiles := 0
+
+		_ = filepath.WalkDir(subDir, func(path string, d os.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return nil
+			}
+			totalFiles++
+			info, err := d.Info()
+			if err != nil {
+				return nil
+			}
+			at := accessTime(info)
+			if time.Since(time.Unix(at.Sec, at.Nsec)) > expThreshold {
+				oldFiles++
+			}
+			return nil
+		})
+
+		if totalFiles > 0 && oldFiles == totalFiles {
+			_ = os.RemoveAll(subDir)
+		}
+	}
 }
 
 func clearTmpUploadedVideos(ctx context.Context) {
-	baseTmpFolderPath := GetTmpFileFolderPath(TMP_FOLDER_VIDEO)
-	baseDir := filepath.Join(baseTmpFolderPath)
+	baseDir := GetTmpFileFolderPath(TMP_FOLDER_VIDEO)
 
-	// check if the folder exists
-	_, error := os.Stat(baseDir)
-	if os.IsNotExist(error) {
-		utils.DebugLogf("%v does not exist", baseDir)
-		return
-	}
+	expThreshold := time.Duration(DEFAULT_EXP_THRESHOLD) * 24 * time.Hour
 
-	cmdString := fmt.Sprintf(`
-	find %s -type f -atime +%s -exec rm {} \;
-	`, baseDir, strconv.Itoa(DEFAULT_EXP_THRESHOLD))
-	//pp.DebugLogf(ctx, "command to clear tmp videos: \n%s", cmdString)
-	// Execute the command
-	cmd := exec.Command("sh", "-c", cmdString)
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		fmt.Printf("Failed to execute command: %s\n", err)
-		return
-	}
-
-	// Print output (if any)
-	fmt.Println(string(out))
+	_ = filepath.WalkDir(baseDir, func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return nil
+		}
+		at := accessTime(info)
+		if time.Since(time.Unix(at.Sec, at.Nsec)) > expThreshold {
+			os.Remove(path)
+		}
+		return nil
+	})
 }
 
 func ageCache(cacheFolder string, expiration time.Duration, folderCheck, fileCheck func(name string) bool) {

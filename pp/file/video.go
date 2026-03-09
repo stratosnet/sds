@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
 	"math"
 	"os"
 	"os/exec"
@@ -48,7 +47,7 @@ func GetVideoDuration(path string) (uint64, error) {
 func VideoToHls(ctx context.Context, fileHash, filePath string, sliceDuration int) bool {
 	videoTmpFolder := GetVideoTmpFolder(fileHash)
 	if _, err := os.Stat(videoTmpFolder); os.IsNotExist(err) {
-		_ = os.Mkdir(videoTmpFolder, fs.ModePerm)
+		_ = os.Mkdir(videoTmpFolder, 0700)
 	}
 	hlsSegmentFileName := videoTmpFolder + "/" + HLS_SEGMENT_FILENAME
 	hlsHeaderFileName := videoTmpFolder + "/" + HLS_HEADER_FILENAME

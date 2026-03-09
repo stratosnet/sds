@@ -117,7 +117,7 @@ func Uint8ToBytes(n uint8) []byte {
 
 func ByteToString(p []byte) string {
 	// return hex.EncodeToString(p)
-	for i := 0; i < len(p); i++ {
+	for i := range len(p) {
 		if p[i] == 0 {
 			return string(p[0:i])
 		}
@@ -152,12 +152,12 @@ func Crc32IEEE(data []byte) uint32 {
 	return crc32.ChecksumIEEE(data)
 }
 
-func Struct2Map(obj interface{}) map[string]interface{} {
+func Struct2Map(obj any) map[string]any {
 	t := reflect.TypeOf(obj)
 	v := reflect.ValueOf(obj)
 
-	var data = make(map[string]interface{})
-	for i := 0; i < t.NumField(); i++ {
+	var data = make(map[string]any)
+	for i := range t.NumField() {
 		data[t.Field(i).Name] = v.Field(i).Interface()
 	}
 	return data

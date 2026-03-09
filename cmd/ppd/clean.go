@@ -4,8 +4,9 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	"os/exec"
+	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/pkg/errors"
 	"github.com/spf13/cobra"
@@ -55,15 +56,23 @@ func cleanStorage(cmd *cobra.Command, _ []string) error {
 		}
 	}
 
-	cmdString := fmt.Sprintf(`find %s -type f -not -newermt "$(date -d @%d)" -exec sudo rm -rf {} \;`, setting.Config.Home.StoragePath, uint64(DEFAULT_UNIX_TIME))
-	c := exec.Command("sh", "-c", cmdString)
-	out, err := c.CombinedOutput()
+	threshold := time.Unix(DEFAULT_UNIX_TIME, 0)
+	err = filepath.WalkDir(setting.Config.Home.StoragePath, func(path string, d os.DirEntry, walkErr error) error {
+		if walkErr != nil || d.IsDir() {
+			return nil
+		}
+		info, infoErr := d.Info()
+		if infoErr != nil {
+			return nil
+		}
+		if info.ModTime().Before(threshold) {
+			os.Remove(path)
+		}
+		return nil
+	})
 	if err != nil {
 		fmt.Println(err.Error())
 		return err
 	}
-
-	// Print output (if any)
-	fmt.Println(string(out))
 	return nil
 }
