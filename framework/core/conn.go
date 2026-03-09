@@ -331,7 +331,7 @@ func (sc *ServerConn) Write(message *fwmsg.RelayMsgBuf, ctx context.Context) err
 	return asyncWrite(sc, message, ctx)
 }
 
-func asyncWrite(c interface{}, m *fwmsg.RelayMsgBuf, ctx context.Context) (err error) {
+func asyncWrite(c any, m *fwmsg.RelayMsgBuf, ctx context.Context) (err error) {
 	defer func() {
 		if p := recover(); p != nil {
 			err = errors.Wrapf(utils.ErrServerClosed, "recover occurred during asyncWrite, err: %v", p)

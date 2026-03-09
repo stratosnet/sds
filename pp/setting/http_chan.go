@@ -3,7 +3,7 @@ package setting
 // // HTTPRsp HttpRsp
 // type HTTPRsp struct {
 // 	Errcode int
-// 	Data    interface{}
+// 	Data    any
 // 	Message string
 // 	Type    int
 // 	W       http.ResponseWriter

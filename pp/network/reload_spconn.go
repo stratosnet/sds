@@ -41,7 +41,7 @@ func (p *Network) tryReloadConnectSP(ctx context.Context) func() {
 				if reloadSpInterval < MAX_RELOAD_SP_INTERVAL {
 					p.reloadConnectSpRetry += 1
 				}
-				reloadSpInterval = int(math.Min(float64(reloadSpInterval), float64(MAX_RELOAD_SP_INTERVAL)))
+				reloadSpInterval = min(reloadSpInterval, MAX_RELOAD_SP_INTERVAL)
 				pp.Logf(ctx, "couldn't connect to SP node. Retrying in %v seconds...", reloadSpInterval)
 				p.ppPeerClock.AddJobWithInterval(time.Duration(reloadSpInterval)*time.Second, p.tryReloadConnectSP(ctx))
 			} else {

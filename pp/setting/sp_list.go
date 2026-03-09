@@ -25,7 +25,7 @@ type SPList struct {
 
 func SaveSPMapToFile() error {
 	list := SPList{}
-	SPMap.Range(func(k, v interface{}) bool {
+	SPMap.Range(func(k, v any) bool {
 		sp := v.(SPBaseInfo)
 		list.SPs = append(list.SPs, sp)
 		return true

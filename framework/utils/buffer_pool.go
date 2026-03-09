@@ -44,7 +44,7 @@ func refillPool() func() {
 	return func() {
 		globalBufferPool.mutex.Lock()
 		// fill up the pool
-		for i := 0; i < cap(globalBufferPool.pool); i++ {
+		for range cap(globalBufferPool.pool) {
 			buffer := make([]byte, 0, globalBufferPool.bufferSize)
 			globalBufferPool.pool <- buffer
 		}

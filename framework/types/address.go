@@ -131,7 +131,7 @@ func (aa WalletAddress) MarshalJSON() ([]byte, error) {
 }
 
 // MarshalYAML marshals to YAML using Bech32.
-func (aa WalletAddress) MarshalYAML() (interface{}, error) {
+func (aa WalletAddress) MarshalYAML() (any, error) {
 	return aa.String(), nil
 }
 
@@ -215,7 +215,7 @@ func (aa WalletAddress) Hex() string {
 	hash := sha.Sum(nil)
 
 	result := []byte(unchecksummed)
-	for i := 0; i < len(result); i++ {
+	for i := range len(result) {
 		hashByte := hash[i/2]
 		if i%2 == 0 {
 			hashByte = hashByte >> 4
@@ -282,7 +282,7 @@ func (aa P2PAddress) Equals(aa2 Address) bool {
 
 // Empty Returns boolean for whether a P2PAddress is empty
 func (aa P2PAddress) Empty() bool {
-	return aa == nil || len(aa) == 0
+	return len(aa) == 0
 }
 
 // Marshal returns the raw address bytes. It is needed for protobuf
@@ -304,7 +304,7 @@ func (aa P2PAddress) MarshalJSON() ([]byte, error) {
 }
 
 // MarshalYAML marshals to YAML using Bech32.
-func (aa P2PAddress) MarshalYAML() (interface{}, error) {
+func (aa P2PAddress) MarshalYAML() (any, error) {
 	return aa.String(), nil
 }
 
@@ -367,7 +367,7 @@ func (aa P2PAddress) Hex() string {
 	hash := sha.Sum(nil)
 
 	result := []byte(unchecksummed)
-	for i := 0; i < len(result); i++ {
+	for i := range len(result) {
 		hashByte := hash[i/2]
 		if i%2 == 0 {
 			hashByte = hashByte >> 4
@@ -384,7 +384,7 @@ func (aa P2PAddress) Hex() string {
 //--------------------------------------------------------------------
 
 func addrBytesToBech32(addr []byte, addrPrefix string) string {
-	if addr == nil || len(addr) == 0 {
+	if len(addr) == 0 {
 		return ""
 	}
 	bech32Addr, err := bech32.ConvertAndEncode(addrPrefix, addr)

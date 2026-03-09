@@ -29,7 +29,7 @@ func (r *Redis) IsOK() error {
 }
 
 // Get
-func (r *Redis) Get(key string, data interface{}) error {
+func (r *Redis) Get(key string, data any) error {
 
 	if key == "" {
 		return errors.New("key is nil")
@@ -54,7 +54,7 @@ func (r *Redis) GetRaw(key string) (string, error) {
 }
 
 // Set
-func (r *Redis) Set(key string, value interface{}, expire time.Duration) error {
+func (r *Redis) Set(key string, value any, expire time.Duration) error {
 
 	if value != nil && key != "" {
 		data, err := json.Marshal(value)
@@ -112,12 +112,12 @@ func (r *Redis) Delete(key string) error {
 }
 
 // EnQueue
-func (r *Redis) EnQueue(key string, value interface{}) error {
+func (r *Redis) EnQueue(key string, value any) error {
 	return r.Client.LPush(key, value).Err()
 }
 
 // DeQueue
-func (r *Redis) DeQueue(key string) (interface{}, error) {
+func (r *Redis) DeQueue(key string) (any, error) {
 	return r.Client.RPop(key).Result()
 }
 

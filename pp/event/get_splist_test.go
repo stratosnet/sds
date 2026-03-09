@@ -47,7 +47,7 @@ func TestSpListCheckAddNew(t *testing.T) {
 
 	// check result
 	i := 0
-	setting.SPMap.Range(func(k, v interface{}) bool {
+	setting.SPMap.Range(func(k, v any) bool {
 		i++
 		return true
 	})
@@ -84,7 +84,7 @@ func TestSpListCheckRemove(t *testing.T) {
 
 	// check result
 	i := 0
-	setting.SPMap.Range(func(k, v interface{}) bool {
+	setting.SPMap.Range(func(k, v any) bool {
 		i++
 		return true
 	})
@@ -123,7 +123,7 @@ func TestSpListCheckChange(t *testing.T) {
 
 	// check result
 	i := 0
-	setting.SPMap.Range(func(k, v interface{}) bool {
+	setting.SPMap.Range(func(k, v any) bool {
 		i++
 		return true
 	})

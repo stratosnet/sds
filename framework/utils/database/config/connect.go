@@ -26,11 +26,11 @@ func (c *Connect) DNS() string {
 	if c.Driver == "mysql" {
 		if c.Dns == "" {
 			dns = "$user:$pass@tcp($host:$port)/$dbName?charset=utf8"
-			dns = strings.Replace(dns, "$user", c.User, -1)
-			dns = strings.Replace(dns, "$pass", c.Pass, -1)
-			dns = strings.Replace(dns, "$host", c.Host, -1)
-			dns = strings.Replace(dns, "$port", strconv.FormatUint(uint64(c.Port), 10), -1)
-			dns = strings.Replace(dns, "$dbName", c.DbName, -1)
+			dns = strings.ReplaceAll(dns, "$user", c.User)
+			dns = strings.ReplaceAll(dns, "$pass", c.Pass)
+			dns = strings.ReplaceAll(dns, "$host", c.Host)
+			dns = strings.ReplaceAll(dns, "$port", strconv.FormatUint(uint64(c.Port), 10))
+			dns = strings.ReplaceAll(dns, "$dbName", c.DbName)
 		} else {
 			dns = c.Dns
 		}
@@ -54,16 +54,16 @@ func (c *Connect) LoadConfFromToml(tomlFile string) {
 	}
 }
 
-func (c *Connect) LoadConfFromMap(conf map[interface{}]interface{}) {
+func (c *Connect) LoadConfFromMap(conf map[any]any) {
 
-	config := make(map[string]interface{})
+	config := make(map[string]any)
 	for k, v := range conf {
 		config[k.(string)] = v
 	}
 
 	fields := reflect.TypeOf(c).Elem()
 	values := reflect.ValueOf(c)
-	for i := 0; i < fields.NumField(); i++ {
+	for i := range fields.NumField() {
 		field := fields.Field(i)
 		index := utils.LcFirst(field.Name)
 		value, ok := config[index]

@@ -52,8 +52,8 @@ type onHandleFunc func(context.Context, *msg.RelayMsgBuf)
 type onCloseFunc func(core.WriteCloser)
 type onErrorFunc func(core.WriteCloser)
 type ContextKV struct {
-	Key   interface{}
-	Value interface{}
+	Key   any
+	Value any
 }
 type options struct {
 	onConnect   onConnectFunc
@@ -194,7 +194,7 @@ func ReadDeadlineOption(timeout int64) ClientOption {
 	}
 }
 
-func Mylog(b bool, module string, v ...interface{}) {
+func Mylog(b bool, module string, v ...any) {
 	if b {
 		utils.DebugLogfWithCalldepth(5, "Client Conn: "+module+"%v", v...)
 	}
@@ -297,13 +297,13 @@ func (cc *ClientConn) GetRemoteP2pAddress() string {
 	return cc.remoteP2pAddress
 }
 
-func (cc *ClientConn) SetContextValue(k, v interface{}) {
+func (cc *ClientConn) SetContextValue(k, v any) {
 	cc.mu.Lock()
 	defer cc.mu.Unlock()
 	cc.ctx = context.WithValue(cc.ctx, k, v)
 }
 
-func (cc *ClientConn) ContextValue(k interface{}) interface{} {
+func (cc *ClientConn) ContextValue(k any) any {
 	cc.mu.Lock()
 	defer cc.mu.Unlock()
 	return cc.ctx.Value(k)
@@ -557,7 +557,7 @@ func (cc *ClientConn) GetIsActive() bool {
 // 	return asyncWrite(cc, message)
 // }
 
-// func asyncWrite(c interface{}, m msg.RelayMsgBuf) (err error) {
+// func asyncWrite(c any, m msg.RelayMsgBuf) (err error) {
 // 	defer func() {
 // 		if p := recover(); p != nil {
 // 			err = utils.ErrServerClosed

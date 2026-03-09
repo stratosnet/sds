@@ -107,7 +107,7 @@ func (m *timeoutMap) OnWrite(ctx context.Context, reqMsg *msg.RelayMsgBuf) {
 	}
 }
 
-func (m *timeoutMap) Load(key interface{}) (interface{}, bool) {
+func (m *timeoutMap) Load(key any) (any, bool) {
 	if value, ok := m.myMap.Load(key); ok {
 		myValue := value.(*MyValue)
 		return myValue.message, true
@@ -116,12 +116,12 @@ func (m *timeoutMap) Load(key interface{}) (interface{}, bool) {
 	}
 }
 
-func (m *timeoutMap) HasKey(key interface{}) bool {
+func (m *timeoutMap) HasKey(key any) bool {
 	_, ok := m.myMap.Load(key)
 	return ok
 }
 
-func (m *timeoutMap) Delete(key interface{}) {
+func (m *timeoutMap) Delete(key any) {
 	if value, ok := m.myMap.Load(key); ok {
 		myValue := value.(*MyValue)
 		m.myMap.Delete(key)

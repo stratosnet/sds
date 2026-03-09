@@ -3,7 +3,6 @@ package event
 // Author j
 import (
 	"context"
-	"math"
 	"strconv"
 	"sync"
 	"time"
@@ -213,7 +212,7 @@ func ReqUploadFileSlice(ctx context.Context, conn core.WriteCloser) {
 
 			p2pserver.GetP2pServer(ctx).SendMessageToSPServer(newCtx, reportResultReq, header.ReqReportUploadSliceResult)
 			metrics.StoredSliceCount.WithLabelValues("upload").Inc()
-			instantInboundSpeed := float64(sliceSizeFromMsg) / math.Max(float64(totalCostTime), 1)
+			instantInboundSpeed := float64(sliceSizeFromMsg) / max(float64(totalCostTime), 1)
 			metrics.InboundSpeed.WithLabelValues(reportResultReq.OpponentP2PAddress).Set(instantInboundSpeed)
 			UpRecvCostTimeMap.mux.Lock()
 			UpRecvCostTimeMap.dataMap.Delete(tkSlice)
@@ -282,7 +281,7 @@ func RspUploadFileSlice(ctx context.Context, conn core.WriteCloser) {
 				target.Slice,
 				ctStat.TotalCostTime)
 			p2pserver.GetP2pServer(ctx).SendMessageToSPServer(ctx, reportReq, header.ReqReportUploadSliceResult)
-			instantOutboundSpeed := float64(target.Slice.SliceSize) / math.Max(float64(ctStat.TotalCostTime), 1)
+			instantOutboundSpeed := float64(target.Slice.SliceSize) / max(float64(ctStat.TotalCostTime), 1)
 			metrics.OutboundSpeed.WithLabelValues(target.P2PAddress).Set(instantOutboundSpeed)
 
 			UpSendCostTimeMap.dataMap.Delete(tkSlice)
@@ -399,7 +398,7 @@ func ReqBackupFileSlice(ctx context.Context, conn core.WriteCloser) {
 				totalCostTime)
 			p2pserver.GetP2pServer(ctx).SendMessageToSPServer(newCtx, reportResultReq, header.ReqReportUploadSliceResult)
 			metrics.StoredSliceCount.WithLabelValues("upload").Inc()
-			instantInboundSpeed := float64(sliceSizeFromMsg) / math.Max(float64(totalCostTime), 1)
+			instantInboundSpeed := float64(sliceSizeFromMsg) / max(float64(totalCostTime), 1)
 			metrics.InboundSpeed.WithLabelValues(reportResultReq.OpponentP2PAddress).Set(instantInboundSpeed)
 			UpRecvCostTimeMap.mux.Lock()
 			UpRecvCostTimeMap.dataMap.Delete(tkSlice)
@@ -443,7 +442,7 @@ func RspBackupFileSlice(ctx context.Context, conn core.WriteCloser) {
 				ctStat.TotalCostTime)
 
 			p2pserver.GetP2pServer(ctx).SendMessageToSPServer(ctx, reportReq, header.ReqReportUploadSliceResult)
-			instantOutboundSpeed := float64(target.SliceSize) / math.Max(float64(ctStat.TotalCostTime), 1)
+			instantOutboundSpeed := float64(target.SliceSize) / max(float64(ctStat.TotalCostTime), 1)
 			metrics.OutboundSpeed.WithLabelValues(target.P2PAddress).Set(instantOutboundSpeed)
 
 			UpSendCostTimeMap.dataMap.Delete(tkSlice)

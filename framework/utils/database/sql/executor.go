@@ -44,7 +44,7 @@ func (exec *Executor) Connect(execName, dns string) (bool, error) {
 
 // Execute sql, including insert, delete and update
 // @return (int64 number of row affected，int64 the latest record id)
-func (exec *Executor) Execute(sql string, args ...interface{}) (int64, int64) {
+func (exec *Executor) Execute(sql string, args ...any) (int64, int64) {
 
 	if exec.Debug {
 		exec.Log.Log(utils.Debug, sql, args)
@@ -81,7 +81,7 @@ func (exec *Executor) Execute(sql string, args ...interface{}) (int64, int64) {
 // Query
 // @params sql
 // @params arg
-func (exec *Executor) Query(sql string, args ...interface{}) *sql.Rows {
+func (exec *Executor) Query(sql string, args ...any) *sql.Rows {
 
 	if exec.Debug {
 		exec.Log.Log(utils.Debug, sql, args)
@@ -107,7 +107,7 @@ func (exec *Executor) Query(sql string, args ...interface{}) *sql.Rows {
 // @params cacheOpt
 // @params sql
 // @params arg
-func (exec *Executor) QueryCache(cacheOpt map[string]interface{}, sql string, args ...interface{}) ([]map[string]interface{}, error) {
+func (exec *Executor) QueryCache(cacheOpt map[string]any, sql string, args ...any) ([]map[string]any, error) {
 
 	if exec.cache != nil {
 
@@ -133,7 +133,7 @@ func (exec *Executor) QueryCache(cacheOpt map[string]interface{}, sql string, ar
 			lifeTime = t.(time.Duration)
 		}
 
-		res := make([]map[string]interface{}, 0)
+		res := make([]map[string]any, 0)
 		if exec.cache.Get(cacheKey, &res) == nil {
 			return res, nil
 		}

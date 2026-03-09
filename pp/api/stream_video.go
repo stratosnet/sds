@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/base64"
 	"encoding/hex"
@@ -11,7 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -505,7 +506,7 @@ func cacheVideoSlices(ctx context.Context, streamInfo *StreamInfo, reqId string,
 	slices := getVideoSlicesInfoSortedByName(streamInfo)
 	cacheCh := make(chan bool, setting.StreamCacheMaxSlice)
 
-	for i := 0; i < setting.StreamCacheMaxSlice; i++ {
+	for range setting.StreamCacheMaxSlice {
 		cacheCh <- true
 	}
 
@@ -533,25 +534,25 @@ func getVideoSlicesInfoSortedByName(streamInfo *StreamInfo) []*protos.DownloadSl
 		sliceKeys = append(sliceKeys, key)
 	}
 
-	sort.Slice(sliceKeys, func(i, j int) bool {
-		if sliceKeys[i] == streamInfo.HeaderFile {
-			return true
+	slices.SortFunc(sliceKeys, func(a, b string) int {
+		if a == streamInfo.HeaderFile {
+			return -1
 		}
-		if sliceKeys[j] == streamInfo.HeaderFile {
-			return false
+		if b == streamInfo.HeaderFile {
+			return 1
 		}
 		fileNameWithoutExt := func(fileName string) string {
 			return strings.TrimSuffix(fileName, filepath.Ext(fileName))
 		}
-		filename1 := fileNameWithoutExt(sliceKeys[i])
-		filename2 := fileNameWithoutExt(sliceKeys[j])
+		filename1 := fileNameWithoutExt(a)
+		filename2 := fileNameWithoutExt(b)
 
 		num1, err1 := strconv.Atoi(filename1)
 		num2, err2 := strconv.Atoi(filename2)
 		if err1 != nil || err2 != nil {
-			return filename1 < filename2
+			return cmp.Compare(filename1, filename2)
 		}
-		return num1 < num2
+		return cmp.Compare(num1, num2)
 	})
 
 	var slices []*protos.DownloadSliceInfo

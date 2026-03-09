@@ -21,7 +21,7 @@ func TestGetNodeExcludedNodeIDs(t *testing.T) {
 	ring := createRandomHashring(5)
 	require.Equal(t, uint32(5), ring.NodeOkCount())
 
-	for i := 0; i < 1000; i++ {
+	for range 1000 {
 		nodeId, _ := ring.RandomNodeExcludedIDs([]string{"id#1", "id#2", "id#3", "id#4"}, "")
 		require.Equal(t, "id#0", nodeId)
 		require.Equal(t, uint32(5), ring.NodeOkCount())
@@ -190,7 +190,7 @@ func BenchmarkRandomGetNodes(b *testing.B) {
 func createRandomHashring(count int) *HashRing {
 	ring := New()
 
-	for i := 0; i < count; i++ {
+	for i := range count {
 		id := "id#" + strconv.FormatInt(int64(i), 10)
 		ring.AddNode(id, &Node{
 			id:   id,
@@ -223,7 +223,7 @@ func calcTrend(ring *HashRing, numDraw, nodesPerDraw int, baseId string) map[str
 
 	startDraw := time.Now()
 	drawnStat := make(map[string]int)
-	for i := 0; i < numDraw; i++ {
+	for range numDraw {
 		seed := "36226c5c6249a67510a0af7ea4b2b0b4736b4cbb1372f23b2a904ca0dbf40ab9#" + uuid.New().String()
 		if nodesPerDraw == 1 {
 			drawnID, _ := ring.RandomNode(seed)

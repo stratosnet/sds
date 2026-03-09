@@ -2,7 +2,6 @@ package event
 
 import (
 	"context"
-	"fmt"
 	"reflect"
 
 	"github.com/pkg/errors"
@@ -48,7 +47,7 @@ func verifyRspUploadFile(msg *protos.RspUploadFile) error {
 }
 
 // RspUploadFileVerifier task level verifier for all messages carrying RspUploadFile in a uploading task
-func RspUploadFileVerifier(ctx context.Context, msgType header.MsgType, target interface{}) error {
+func RspUploadFileVerifier(ctx context.Context, msgType header.MsgType, target any) error {
 	err := verifyReqId(ctx, msgType.Id)
 	if err != nil {
 		return err
@@ -77,7 +76,7 @@ func RspUploadFileVerifier(ctx context.Context, msgType header.MsgType, target i
 }
 
 // RspUploadFileWithNoReqIdVerifier no reqid verification for a request message from gateway pp
-func RspUploadFileWithNoReqIdVerifier(ctx context.Context, msgType header.MsgType, target interface{}) error {
+func RspUploadFileWithNoReqIdVerifier(ctx context.Context, msgType header.MsgType, target any) error {
 	msgBuf := core.MessageFromContext(ctx)
 	if err := proto.Unmarshal(msgBuf.MSGBody, target.(proto.Message)); err != nil {
 		return errors.Wrap(err, "protobuf Unmarshal error")
@@ -119,7 +118,7 @@ func verifyRspBackupStatus(msg *protos.RspBackupStatus) error {
 }
 
 // RspBackupStatusVerifier task level verifier for all messages carrying RspBackupStatus in a backup task
-func RspBackupStatusVerifier(ctx context.Context, msgType header.MsgType, target interface{}) error {
+func RspBackupStatusVerifier(ctx context.Context, msgType header.MsgType, target any) error {
 	err := verifyReqId(ctx, msgType.Id)
 	if err != nil {
 		return err
@@ -143,7 +142,7 @@ func RspBackupStatusVerifier(ctx context.Context, msgType header.MsgType, target
 }
 
 // RspBackupStatusWithNoReqIdVerifier no reqid verification for a request message from gateway pp
-func RspBackupStatusWithNoReqIdVerifier(ctx context.Context, msgType header.MsgType, target interface{}) error {
+func RspBackupStatusWithNoReqIdVerifier(ctx context.Context, msgType header.MsgType, target any) error {
 	msgBuf := core.MessageFromContext(ctx)
 	if err := proto.Unmarshal(msgBuf.MSGBody, target.(proto.Message)); err != nil {
 		return errors.Wrap(err, "protobuf Unmarshal error")
@@ -186,7 +185,7 @@ func verifyNoticeFileSliceBackup(msg *protos.NoticeFileSliceBackup) error {
 }
 
 // NoticeFileSliceBackupVerifier task level verifier for all messages carrying NoticeFileSliceBackup in a transfer task
-func NoticeFileSliceBackupVerifier(ctx context.Context, msgType header.MsgType, target interface{}) error {
+func NoticeFileSliceBackupVerifier(ctx context.Context, msgType header.MsgType, target any) error {
 	msgBuf := core.MessageFromContext(ctx)
 	if err := proto.Unmarshal(msgBuf.MSGBody, target.(proto.Message)); err != nil {
 		return errors.Wrap(err, "protobuf Unmarshal error")
@@ -237,7 +236,7 @@ func verifyRspFileStorageInfo(msg *protos.RspFileStorageInfo) error {
 }
 
 // RspFileStorageInfoVerifier task level verifier for all messages carrying RspFileStorageInfo in a download task
-func RspFileStorageInfoVerifier(ctx context.Context, msgType header.MsgType, target interface{}) error {
+func RspFileStorageInfoVerifier(ctx context.Context, msgType header.MsgType, target any) error {
 	err := verifyReqId(ctx, msgType.Id)
 	if err != nil {
 		return err
@@ -267,7 +266,7 @@ func RspFileStorageInfoVerifier(ctx context.Context, msgType header.MsgType, tar
 }
 
 // RspFileStorageInfoWithNoReqIdVerifier no reqid verification for a request message from gateway pp
-func RspFileStorageInfoWithNoReqIdVerifier(ctx context.Context, msgType header.MsgType, target interface{}) error {
+func RspFileStorageInfoWithNoReqIdVerifier(ctx context.Context, msgType header.MsgType, target any) error {
 	msgBuf := core.MessageFromContext(ctx)
 	if err := proto.Unmarshal(msgBuf.MSGBody, target.(proto.Message)); err != nil {
 		return errors.Wrap(err, "protobuf Unmarshal error")
@@ -284,7 +283,7 @@ func RspFileStorageInfoWithNoReqIdVerifier(ctx context.Context, msgType header.M
 func verifySpP2pAddress(ctx context.Context, cmd string) error {
 	p2pAddress := core.GetSrcP2pAddrFromContext(ctx)
 	if _, ok := setting.SPMap.Load(p2pAddress); !ok {
-		return errors.New(fmt.Sprintf("Source p2p address(%s) in a (%s) type message is not in the SP list", p2pAddress, cmd))
+		return errors.Errorf("Source p2p address(%s) in a (%s) type message is not in the SP list", p2pAddress, cmd)
 	}
 	return nil
 }
@@ -297,17 +296,17 @@ func verifyReqId(ctx context.Context, msgTypeId uint8) error {
 	return nil
 }
 
-func PpRspVerifier(ctx context.Context, msgType header.MsgType, target interface{}) error {
+func PpRspVerifier(ctx context.Context, msgType header.MsgType, target any) error {
 	return verifyReqId(ctx, msgType.Id)
 }
 
-func SpRspVerifier(ctx context.Context, msgType header.MsgType, target interface{}) error {
+func SpRspVerifier(ctx context.Context, msgType header.MsgType, target any) error {
 	if err := verifySpP2pAddress(ctx, msgType.Name); err != nil {
 		return err
 	}
 	return verifyReqId(ctx, msgType.Id)
 }
 
-func SpAddressVerifier(ctx context.Context, msgType header.MsgType, target interface{}) error {
+func SpAddressVerifier(ctx context.Context, msgType header.MsgType, target any) error {
 	return verifySpP2pAddress(ctx, msgType.Name)
 }

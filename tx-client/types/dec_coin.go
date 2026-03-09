@@ -492,7 +492,7 @@ func (coins DecCoins) IsEqual(coinsB DecCoins) bool {
 	coins = coins.Sort()
 	coinsB = coinsB.Sort()
 
-	for i := 0; i < len(coins); i++ {
+	for i := range len(coins) {
 		if !coins[i].IsEqual(coinsB[i]) {
 			return false
 		}

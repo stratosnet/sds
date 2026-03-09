@@ -196,7 +196,7 @@ func CheckLogin() bool {
 	return true
 }
 
-func SetConfig(key string, value interface{}) error {
+func SetConfig(key string, value any) error {
 	tomlTree, err := toml.LoadFile(ConfigPath)
 	if err != nil {
 		return err

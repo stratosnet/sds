@@ -267,7 +267,7 @@ func SetRemoteFileResult(key string, result rpc.Result) error {
 
 // SetRemoteFileResultWithRetries
 func SetRemoteFileResultWithRetries(key string, result rpc.Result, interval time.Duration, retryTimes int) {
-	for i := 0; i < retryTimes; i++ {
+	for range retryTimes {
 		err := SetRemoteFileResult(key, result)
 		if err == nil {
 			// No error, so break out of the loop
@@ -559,7 +559,7 @@ func UnsubscribeDownloadSlice(key string) {
 }
 
 func SetDownloadSliceResult(fileHash string, result *rpc.Result) {
-	downloadSliceChan.Range(func(k, v interface{}) bool {
+	downloadSliceChan.Range(func(k, v any) bool {
 		if strings.HasPrefix(k.(string), fileHash) {
 			v.(chan *rpc.Result) <- result
 		}

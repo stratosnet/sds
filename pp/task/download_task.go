@@ -294,7 +294,7 @@ func DownloadResult(ctx context.Context, filehash string, success bool, reason s
 func DoneDownload(ctx context.Context, fileHash, fileName, savePath string) {
 	filePath := file.GetDownloadTmpFilePath(fileHash, fileName)
 	newFilePath := filePath[:len(filePath)-4]
-	lastPath := strings.Replace(newFilePath, fileHash+"/", "", -1)
+	lastPath := strings.ReplaceAll(newFilePath, fileHash+"/", "")
 	lastPath = addSeqNum2FileName(lastPath, 0)
 
 	// only in case this is a download started from local terminal, the file is copied to target folder
@@ -314,7 +314,7 @@ func DoneDownload(ctx context.Context, fileHash, fileName, savePath string) {
 			pp.ErrorLog(ctx, "ImageMap no", err)
 		}
 		if !exist {
-			if err = os.MkdirAll(setting.ImagePath, os.ModePerm); err != nil {
+			if err = os.MkdirAll(setting.ImagePath, 0700); err != nil {
 				pp.ErrorLog(ctx, "ImageMap mk no", err)
 			}
 		}

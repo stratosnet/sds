@@ -21,7 +21,7 @@ func BenchmarkSliceHash(b *testing.B) {
 	sliceCnt := 1000
 	sliceContentSize := 10 * 1024
 	var sliceList [][]byte
-	for i := 0; i < sliceCnt; i++ {
+	for range sliceCnt {
 		bytes := make([]byte, sliceContentSize)
 		_, err := rand.Read(bytes)
 		if err != nil {

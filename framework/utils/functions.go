@@ -18,7 +18,7 @@ func Camel2Snake(s string) string {
 	data := make([]byte, 0, len(s)*2)
 	j := false
 	num := len(s)
-	for i := 0; i < num; i++ {
+	for i := range num {
 		d := s[i]
 		if i > 0 && d >= 'A' && d <= 'Z' && j {
 			data = append(data, '_')
@@ -136,7 +136,7 @@ func Get8BitUUID() string {
 	}
 	var buff bytes.Buffer
 	uuidInString := uuid.New().String()
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		str := []byte(uuidInString[i*4 : i*4+4])
 		buff.WriteString(chars[crypto.CalcCRC32(str)%0x3E])
 	}

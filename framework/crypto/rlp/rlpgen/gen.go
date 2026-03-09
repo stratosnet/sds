@@ -481,7 +481,7 @@ func (bctx *buildContext) makeStructOp(named *types.Named, typ *types.Struct) (o
 		typ := typ.Field(field.Index).Type()
 		elem, err := bctx.makeOp(nil, typ, tags[i])
 		if err != nil {
-			return nil, fmt.Errorf("field %s: %v", field.Name, err)
+			return nil, fmt.Errorf("field %s: %w", field.Name, err)
 		}
 		f := &structField{name: field.Name, typ: typ, elem: elem}
 		if tag.Optional {

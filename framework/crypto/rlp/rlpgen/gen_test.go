@@ -43,7 +43,7 @@ func init() {
 	}
 	testPackageRLP, err = testImporter.ImportFrom(pathOfPackageRLP, cwd, 0)
 	if err != nil {
-		panic(fmt.Errorf("can't load package RLP: %v", err))
+		panic(fmt.Errorf("can't load package RLP: %w", err))
 	}
 }
 
@@ -101,7 +101,7 @@ func loadTestSource(file string, typeName string) (*buildContext, *types.Named, 
 	bctx := newBuildContext(testPackageRLP)
 	typ, err := lookupStructType(pkg.Scope(), typeName)
 	if err != nil {
-		return nil, nil, fmt.Errorf("can't find type %s: %v", typeName, err)
+		return nil, nil, fmt.Errorf("can't find type %s: %w", typeName, err)
 	}
 	return bctx, typ, nil
 }

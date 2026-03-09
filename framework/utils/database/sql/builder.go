@@ -15,7 +15,7 @@ import (
 // Builder sql query builder
 type Builder struct{}
 
-func (b *Builder) Insert(tableName string, columns []string, data ...[]interface{}) (string, []interface{}, error) {
+func (b *Builder) Insert(tableName string, columns []string, data ...[]any) (string, []any, error) {
 
 	if tableName == "" {
 		return "", nil, errors.New("no table select")
@@ -30,7 +30,7 @@ func (b *Builder) Insert(tableName string, columns []string, data ...[]interface
 	}
 
 	sql = sql + "VALUES "
-	values := make([]interface{}, 0, len(data[0])*len(data))
+	values := make([]any, 0, len(data[0])*len(data))
 	for idx, row := range data {
 
 		ds := make([]string, 0, len(row))
@@ -47,12 +47,12 @@ func (b *Builder) Insert(tableName string, columns []string, data ...[]interface
 		}
 	}
 
-	sql = strings.Replace(sql, "$table", tableName, -1)
+	sql = strings.ReplaceAll(sql, "$table", tableName)
 
 	return sql, values, nil
 }
 
-func (b *Builder) Delete(tableName string, where map[string]interface{}) (string, []interface{}, error) {
+func (b *Builder) Delete(tableName string, where map[string]any) (string, []any, error) {
 
 	if tableName == "" {
 		return "", nil, errors.New("no table select")
@@ -61,18 +61,18 @@ func (b *Builder) Delete(tableName string, where map[string]interface{}) (string
 		return "", nil, errors.New("no where given")
 	}
 
-	sql := strings.Replace("DELETE FROM $table WHERE $where", "$table", tableName, -1)
+	sql := strings.ReplaceAll("DELETE FROM $table WHERE $where", "$table", tableName)
 
 	conditionsInString, values := b.Where(where)
 
 	if conditionsInString != "" {
-		sql = strings.Replace(sql, "$where", conditionsInString, -1)
+		sql = strings.ReplaceAll(sql, "$where", conditionsInString)
 	}
 
 	return sql, values, nil
 }
 
-func (b *Builder) Update(tableName string, data, where map[string]interface{}) (string, []interface{}, error) {
+func (b *Builder) Update(tableName string, data, where map[string]any) (string, []any, error) {
 
 	if tableName == "" {
 		return "", nil, errors.New("no table select")
@@ -81,16 +81,16 @@ func (b *Builder) Update(tableName string, data, where map[string]interface{}) (
 		return "", nil, errors.New("no data given")
 	}
 
-	sql := strings.Replace("UPDATE $table SET $set", "$table", tableName, -1)
+	sql := strings.ReplaceAll("UPDATE $table SET $set", "$table", tableName)
 
-	values := make([]interface{}, 0, len(data))
+	values := make([]any, 0, len(data))
 	sets := make([]string, 0, len(data))
 	for col, val := range data {
 		sets = append(sets, col+" = ?")
 		values = append(values, val)
 	}
 	setsInString := strings.Join(sets, ", ")
-	sql = strings.Replace(sql, "$set", setsInString, -1)
+	sql = strings.ReplaceAll(sql, "$set", setsInString)
 
 	if len(where) > 0 {
 		conditionsInString, valuesInWhere := b.Where(where)
@@ -105,16 +105,16 @@ func (b *Builder) Update(tableName string, data, where map[string]interface{}) (
 	return sql, values, nil
 }
 
-func (b *Builder) Query(tableName string, params map[string]interface{}) (string, []interface{}, error) {
+func (b *Builder) Query(tableName string, params map[string]any) (string, []any, error) {
 
 	if tableName == "" {
 		return "", nil, errors.New("no table select")
 	}
 
-	sql := strings.Replace("SELECT $columns FROM $table", "$table", tableName, -1)
+	sql := strings.ReplaceAll("SELECT $columns FROM $table", "$table", tableName)
 
 	if alias, isAlias := params["alias"].(string); isAlias {
-		sql = strings.Replace(sql, tableName, tableName+" AS "+alias, -1)
+		sql = strings.ReplaceAll(sql, tableName, tableName+" AS "+alias)
 	}
 
 	var joinArr [][]string
@@ -141,8 +141,8 @@ func (b *Builder) Query(tableName string, params map[string]interface{}) (string
 		}
 	}
 
-	where, isSetWhere := params["where"].(map[string]interface{})
-	values := make([]interface{}, 0)
+	where, isSetWhere := params["where"].(map[string]any)
+	values := make([]any, 0)
 	conditionsInString := ""
 	if isSetWhere {
 		conditionsInString, values = b.Where(where)
@@ -190,31 +190,31 @@ func (b *Builder) Query(tableName string, params map[string]interface{}) (string
 	if !isSetColumns {
 		columns = "*"
 	}
-	sql = strings.Replace(sql, "$columns", columns, -1)
+	sql = strings.ReplaceAll(sql, "$columns", columns)
 
 	return sql, values, nil
 }
 
-func (b *Builder) Where(where map[string]interface{}) (string, []interface{}) {
+func (b *Builder) Where(where map[string]any) (string, []any) {
 
 	valuesTotal := 0
 	for _, val := range where {
-		_, ok := val.([]interface{})
+		_, ok := val.([]any)
 		if ok {
-			valuesTotal += len(val.([]interface{}))
+			valuesTotal += len(val.([]any))
 		} else {
 			valuesTotal++
 		}
 	}
 
-	values := make([]interface{}, 0, valuesTotal)
+	values := make([]any, 0, valuesTotal)
 	conditionsInString := ""
 	conditions := make([]string, 0, len(where))
 	for whereInSQL, val := range where {
 		conditions = append(conditions, whereInSQL)
-		_, ok := val.([]interface{})
+		_, ok := val.([]any)
 		if ok {
-			values = append(values, val.([]interface{})...)
+			values = append(values, val.([]any)...)
 		} else {
 			values = append(values, val)
 		}

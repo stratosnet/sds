@@ -105,7 +105,7 @@ func unsubscribeTrafficInfo(s rpc.Subscription) {
 
 // TrafficInfoToMonitorClient traffic info generator calls this to feed the notifiers to the subscribed clients
 func TrafficInfoToMonitorClient(t TrafficInfo) {
-	subscriptions.Range(func(k, v interface{}) bool {
+	subscriptions.Range(func(k, v any) bool {
 		v.(chan TrafficInfo) <- t
 		return true
 	})
@@ -155,12 +155,12 @@ func (api *monitorApi) GetTrafficData(ctx context.Context, param ParamTrafficInf
 
 		date := line[7:26]
 
-		content := strings.SplitN(line, "{", 2)
-		if len(content) < 2 {
+		_, jsonPart, ok := strings.Cut(line, "{")
+		if !ok {
 			return &MonitorResult{Return: "-1", MessageType: MSG_GET_TRAFFIC_DATA_RESPONSE}, nil
 		}
 
-		c := "{" + content[1]
+		c := "{" + jsonPart
 		var trafficDumpInfo TrafficDumpInfo
 		err := json.Unmarshal([]byte(c), &trafficDumpInfo)
 		if err != nil {

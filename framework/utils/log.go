@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
-	"syscall"
 	"time"
 )
 
@@ -45,7 +44,7 @@ func newLogger(logFilepath string, enableStd, enableFile bool) *CombinedLogger {
 	var outfile *os.File
 	if enableFile {
 		var err error
-		if err = os.MkdirAll(filepath.Dir(logFilepath), os.ModePerm); err != nil {
+		if err = os.MkdirAll(filepath.Dir(logFilepath), 0700); err != nil {
 			panic(fmt.Sprintf("log file '%v' initialize failed: %v", logFilepath, err.Error()))
 		}
 		//init file output
@@ -93,7 +92,7 @@ func NewTrafficLogger(filePath string, enableStd, enableFile bool) *CombinedLogg
 }
 
 // DumpTraffic Log calls default logger and output info log
-func DumpTraffic(v ...interface{}) {
+func DumpTraffic(v ...any) {
 	//GetLogger().Log(Info, v...)
 	TrafficLogger.LogDepth(Info, 4, v...)
 }
@@ -185,7 +184,7 @@ func (l *CombinedLogger) SetEnablefile(b bool) {
 	l.fileLogger.SetEnabled(b)
 }
 
-func (l *Logger) Log(level LogLevel, v ...interface{}) {
+func (l *Logger) Log(level LogLevel, v ...any) {
 	if level < l.logLevel {
 		return
 	}
@@ -197,7 +196,7 @@ func (l *Logger) Log(level LogLevel, v ...interface{}) {
 	}
 }
 
-func (l *Logger) LogDepth(level LogLevel, calldepth int, v ...interface{}) {
+func (l *Logger) LogDepth(level LogLevel, calldepth int, v ...any) {
 	if level < l.logLevel {
 		return
 	}
@@ -209,7 +208,7 @@ func (l *Logger) LogDepth(level LogLevel, calldepth int, v ...interface{}) {
 	}
 }
 
-func (l *CombinedLogger) Log(level LogLevel, v ...interface{}) {
+func (l *CombinedLogger) Log(level LogLevel, v ...any) {
 	if l == nil {
 		return
 	}
@@ -221,7 +220,7 @@ func (l *CombinedLogger) Log(level LogLevel, v ...interface{}) {
 	}
 }
 
-func (l *CombinedLogger) LogDepth(level LogLevel, calldepth int, v ...interface{}) {
+func (l *CombinedLogger) LogDepth(level LogLevel, calldepth int, v ...any) {
 	if l == nil {
 		return
 	}
@@ -233,21 +232,21 @@ func (l *CombinedLogger) LogDepth(level LogLevel, calldepth int, v ...interface{
 	}
 }
 
-func (l *CombinedLogger) InfoLog(v ...interface{}) {
+func (l *CombinedLogger) InfoLog(v ...any) {
 	if l == nil {
 		return
 	}
 	l.LogDepth(Info, 4, v...)
 }
 
-func (l *CombinedLogger) InfoLogf(template string, v ...interface{}) {
+func (l *CombinedLogger) InfoLogf(template string, v ...any) {
 	if l == nil {
 		return
 	}
 	l.LogDepth(Info, 4, fmt.Sprintf(template, v...))
 }
 
-func (l *CombinedLogger) ErrorLog(v ...interface{}) {
+func (l *CombinedLogger) ErrorLog(v ...any) {
 	//l.Log(Error, v...)
 	if l == nil {
 		return
@@ -255,42 +254,42 @@ func (l *CombinedLogger) ErrorLog(v ...interface{}) {
 	l.LogDepth(Error, 4, v...)
 }
 
-func (l *CombinedLogger) ErrorLogf(template string, v ...interface{}) {
+func (l *CombinedLogger) ErrorLogf(template string, v ...any) {
 	if l == nil {
 		return
 	}
 	l.LogDepth(Error, 4, fmt.Errorf(template, v...))
 }
 
-func (l *CombinedLogger) WarnLog(v ...interface{}) {
+func (l *CombinedLogger) WarnLog(v ...any) {
 	if l == nil {
 		return
 	}
 	l.LogDepth(Warn, 4, v...)
 }
 
-func (l *CombinedLogger) DebugLog(v ...interface{}) {
+func (l *CombinedLogger) DebugLog(v ...any) {
 	if l == nil {
 		return
 	}
 	l.LogDepth(Debug, 4, v...)
 }
 
-func (l *CombinedLogger) DebugLogf(template string, v ...interface{}) {
+func (l *CombinedLogger) DebugLogf(template string, v ...any) {
 	if l == nil {
 		return
 	}
 	l.LogDepth(Debug, 4, fmt.Sprintf(template, v...))
 }
 
-func (l *CombinedLogger) DetailLog(v ...interface{}) {
+func (l *CombinedLogger) DetailLog(v ...any) {
 	if l == nil {
 		return
 	}
 	l.LogDepth(Detail, 4, v...)
 }
 
-func (l *CombinedLogger) DetailLogf(template string, v ...interface{}) {
+func (l *CombinedLogger) DetailLogf(template string, v ...any) {
 	if l == nil {
 		return
 	}
@@ -302,70 +301,71 @@ func (l *CombinedLogger) DetailLogf(template string, v ...interface{}) {
 //}
 
 // Log calls default logger and output info log
-func Log(v ...interface{}) {
+func Log(v ...any) {
 	//GetLogger().Log(Info, v...)
 	MyLogger.LogDepth(Info, 4, v...)
 }
 
-func Logf(template string, v ...interface{}) {
+func Logf(template string, v ...any) {
 	//GetLogger().Log(Info, v...)
 	MyLogger.LogDepth(Info, 4, fmt.Sprintf(template, v...))
 }
 
 // ErrorLog call default logger and output error log
-func ErrorLog(v ...interface{}) {
+func ErrorLog(v ...any) {
 	//GetLogger().Log(Info, v...)
 	MyLogger.LogDepth(Error, 4, v...)
 }
 
-func WarnLog(v ...interface{}) {
+func WarnLog(v ...any) {
 	MyLogger.LogDepth(Warn, 4, v...)
 }
 
 // ErrorLogf call default logger and output error log
-func ErrorLogf(template string, v ...interface{}) {
+func ErrorLogf(template string, v ...any) {
 	//GetLogger().Log(Info, v...)
 	MyLogger.LogDepth(Error, 4, fmt.Errorf(template, v...))
 }
 
 // DebugLog calls default logger and output debug log
-func DebugLog(v ...interface{}) {
+func DebugLog(v ...any) {
 	//GetLogger().Log(Info, v...)
 	MyLogger.LogDepth(Debug, 4, v...)
 }
 
 // DebugLog calls default logger and output debug log
-func DebugLogf(template string, v ...interface{}) {
+func DebugLogf(template string, v ...any) {
 	//GetLogger().Log(Info, v...)
 	MyLogger.LogDepth(Debug, 4, fmt.Sprintf(template, v...))
 }
 
 // DebugLog calls default logger and output debug log
-func DebugLogfWithCalldepth(calldepth int, template string, v ...interface{}) {
+func DebugLogfWithCalldepth(calldepth int, template string, v ...any) {
 	//GetLogger().Log(Info, v...)
 	MyLogger.LogDepth(Debug, calldepth, fmt.Sprintf(template, v...))
 }
 
 // DetailLog calls default logger and output detail log
-func DetailLog(v ...interface{}) {
+func DetailLog(v ...any) {
 	//GetLogger().Log(Info, v...)
 	MyLogger.LogDepth(Detail, 4, v...)
 }
 
 // DetailLog calls default logger and output detail log
-func DetailLogf(template string, v ...interface{}) {
+func DetailLogf(template string, v ...any) {
 	//GetLogger().Log(Info, v...)
 	MyLogger.LogDepth(Detail, 4, fmt.Sprintf(template, v...))
 }
 
-func FatalLogfAndExit(exitCode int, template string, v ...interface{}) {
+func FatalLogfAndExit(exitCode int, template string, v ...any) {
 	MyLogger.LogDepth(Fatal, 4, fmt.Sprintf(template, v...))
 	os.Exit(exitCode)
 }
 
-func FatalLogfAndTerminate(template string, v ...interface{}) {
+func FatalLogfAndTerminate(template string, v ...any) {
 	MyLogger.LogDepth(Fatal, 4, fmt.Sprintf(template, v...))
-	syscall.Kill(syscall.Getpid(), syscall.SIGTERM)
+	p, _ := os.FindProcess(os.Getpid())
+	p.Signal(os.Interrupt)
 }
 
 // CheckError  TODO This is a bad way to call error log, as you cannot know where this method is called in your error log

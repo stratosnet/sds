@@ -1,8 +1,9 @@
 package tx
 
 import (
+	"cmp"
 	"math/big"
-	"sort"
+	"slices"
 	"strconv"
 
 	"github.com/cosmos/cosmos-proto/anyutil"
@@ -47,8 +48,8 @@ func BuildVolumeReportMsg(traffic []*txclienttypes.Traffic, reporterAddress fwty
 	}
 
 	// Map iteration order is not guaranteed. Let's sort the resulting volumes list
-	sort.SliceStable(nodesVolume, func(i, j int) bool {
-		return nodesVolume[i].WalletAddress < nodesVolume[j].WalletAddress
+	slices.SortStableFunc(nodesVolume, func(a, b *potv1.SingleWalletVolume) int {
+		return cmp.Compare(a.WalletAddress, b.WalletAddress)
 	})
 
 	blsSignatureInfo := &potv1.BLSSignatureInfo{

@@ -1,7 +1,6 @@
 package event
 
 import (
-	"math"
 	"strconv"
 	"testing"
 	"time"
@@ -51,8 +50,8 @@ func RecordSpMaintenance(t *testing.T, spP2pAddress string, recordTime time.Time
 			return false
 		}
 		// if new maintenance rsp incoming beyond the interval, reset the map and modify the NextAllowableReconnectInSec
-		nextReconnectInterval := int64(math.Min(MAX_RECONNECT_INTERVAL_THRESHOLD,
-			float64(lastRecord.NextAllowableReconnectInSec*RECONNECT_INTERVAL_MULTIPLIER)))
+		nextReconnectInterval := min(int64(MAX_RECONNECT_INTERVAL_THRESHOLD),
+			lastRecord.NextAllowableReconnectInSec*RECONNECT_INTERVAL_MULTIPLIER)
 		resetSPMaintenanceMap(spP2pAddress, recordTime, nextReconnectInterval)
 		t.Log("found&reset Map interval: " + strconv.FormatInt(nextReconnectInterval, 10) + " returning true")
 		return true

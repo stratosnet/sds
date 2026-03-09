@@ -1,8 +1,6 @@
 package msg
 
 import (
-	"fmt"
-
 	"github.com/pkg/errors"
 
 	"github.com/stratosnet/sds/framework/crypto"
@@ -47,7 +45,7 @@ func (s *MessageSign) Verify(hb []byte, remoteP2pAddr string) error {
 		return errors.New("missing information")
 	}
 	if s.P2pAddress != remoteP2pAddr {
-		return errors.New(fmt.Sprintf("wrong source p2p address from msg: %s, loc: %s", s.P2pAddress, remoteP2pAddr))
+		return errors.Errorf("wrong source p2p address from msg: %s, loc: %s", s.P2pAddress, remoteP2pAddr)
 	}
 	// verify node p2p address
 	if !fwtypes.VerifyP2pAddrBytes(s.P2pPubKey, s.P2pAddress) {

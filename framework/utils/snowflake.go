@@ -77,7 +77,7 @@ func (id *IdWorker) NextIds(num int) ([]int64, error) {
 	ids := make([]int64, num)
 	id.mutex.Lock()
 	defer id.mutex.Unlock()
-	for i := 0; i < num; i++ {
+	for i := range num {
 		ids[i], _ = id.nextid()
 	}
 	return ids, nil

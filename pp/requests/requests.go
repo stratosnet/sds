@@ -3,7 +3,6 @@ package requests
 import (
 	"context"
 	"encoding/hex"
-	"fmt"
 	"math"
 	"reflect"
 	"time"
@@ -947,7 +946,7 @@ func PPMsgHeader(dataLen uint32, msgType header.MsgType) header.MessageHead {
 	return header.MakeMessageHeader(1, setting.Config.Version.AppVer, dataLen, msgType)
 }
 
-func UnmarshalData(ctx context.Context, target interface{}) bool {
+func UnmarshalData(ctx context.Context, target any) bool {
 	msgBuf := core.MessageFromContext(ctx)
 	utils.DebugLogf("Received message type = %v msgBuf len(body) = %v, len(data) = %v, cap(data) = %v",
 		reflect.TypeOf(target), len(msgBuf.MSGBody), len(msgBuf.MSGData), cap(msgBuf.MSGData))
@@ -969,7 +968,7 @@ func UnmarshalData(ctx context.Context, target interface{}) bool {
 	return ret
 }
 
-func UnmarshalMessageData(data []byte, target interface{}) bool {
+func UnmarshalMessageData(data []byte, target any) bool {
 	if err := proto.Unmarshal(data, target.(proto.Message)); err != nil {
 		utils.ErrorLog("protobuf Unmarshal error", err)
 		return false
@@ -989,7 +988,7 @@ func GetSpPubkey(spP2pAddr string) (fwcryptotypes.PubKey, error) {
 	// find the stored SP public key
 	val, ok := setting.SPMap.Load(spP2pAddr)
 	if !ok {
-		return nil, errors.New(fmt.Sprintf("couldn't find sp info by the given SP address: %s", spP2pAddr))
+		return nil, errors.Errorf("couldn't find sp info by the given SP address: %s", spP2pAddr)
 	}
 	spInfo, ok := val.(setting.SPBaseInfo)
 	if !ok {

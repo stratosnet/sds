@@ -8,7 +8,7 @@ import (
 	"github.com/stratosnet/sds/framework/msg/header"
 )
 
-type VerifierFunc func(context.Context, header.MsgType, interface{}) error
+type VerifierFunc func(context.Context, header.MsgType, any) error
 
 var (
 	verifierMap [header.NUMBER_MESSAGE_TYPES]VerifierFunc
@@ -18,7 +18,7 @@ func registerEvent(msgType header.MsgType, hf core.HandlerFunc, vf VerifierFunc)
 	core.Register(msgType, hf)
 	verifierMap[msgType.Id] = vf
 }
-func VerifyMessage(ctx context.Context, msgType header.MsgType, target interface{}) error {
+func VerifyMessage(ctx context.Context, msgType header.MsgType, target any) error {
 	verifier := verifierMap[msgType.Id]
 	if verifier == nil {
 		return nil

@@ -9,7 +9,7 @@ func TestIdWorker(t *testing.T) {
 
 	idWorker, _ := NewIdWorker(int64(0))
 
-	for i := 0; i < 1000000; i++ {
+	for range 1000000 {
 		id, _ := idWorker.NextId()
 		if _, ok := idMap[id]; ok {
 			t.Fatal("Found duplicate id")

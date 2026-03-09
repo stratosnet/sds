@@ -2,7 +2,6 @@ package p2pserver
 
 import (
 	"context"
-	"math"
 	"strconv"
 	"strings"
 	"sync"
@@ -163,7 +162,7 @@ func (p *P2pServer) GetClientConn(networkAddr string) (*cf.ClientConn, bool) {
 }
 
 func (p *P2pServer) CleanUpConnMap(fileHash string) {
-	p.cachedConnMap.Range(func(k, v interface{}) bool {
+	p.cachedConnMap.Range(func(k, v any) bool {
 		if strings.HasPrefix(k.(string), fileHash) {
 			p.DeleteConnFromCache(k.(string))
 		}
@@ -205,9 +204,9 @@ func (p *P2pServer) DeleteConnFromCache(key string) {
 	p.cachedConnMap.Delete(key)
 }
 
-func (p *P2pServer) RangeCachedConn(prefix string, rf func(k, v interface{}) bool) {
+func (p *P2pServer) RangeCachedConn(prefix string, rf func(k, v any) bool) {
 	p.cachedConnMap.Range(
-		func(k, v interface{}) bool {
+		func(k, v any) bool {
 			if strings.HasPrefix(k.(string), prefix) {
 				return rf(k, v)
 			}
@@ -228,8 +227,8 @@ func (p *P2pServer) RecordSpMaintenance(spP2pAddress string, recordTime time.Tim
 			return false
 		}
 
-		nextReconnectInterval := int64(math.Min(MAX_RECONNECT_INTERVAL_THRESHOLD,
-			float64(lastRecord.NextAllowableReconnectInSec*RECONNECT_INTERVAL_MULTIPLIER)))
+		nextReconnectInterval := min(int64(MAX_RECONNECT_INTERVAL_THRESHOLD),
+			lastRecord.NextAllowableReconnectInSec*RECONNECT_INTERVAL_MULTIPLIER)
 		p.SPMaintenanceMap.Store(spP2pAddress, lastReconnectRecord{
 			SpP2PAddress:                spP2pAddress,
 			Time:                        recordTime,

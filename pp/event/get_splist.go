@@ -73,7 +73,7 @@ func checkSpListChanged(list []*protos.SPBaseInfo) bool {
 
 	// Are there elements in the map but not in the list?
 	changed := false
-	setting.SPMap.Range(func(key, value interface{}) bool {
+	setting.SPMap.Range(func(key, value any) bool {
 		spInfo := value.(setting.SPBaseInfo)
 		if !listMap[spInfo.P2PAddress] {
 			changed = true

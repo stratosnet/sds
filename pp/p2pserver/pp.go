@@ -63,7 +63,7 @@ type P2pServer struct {
 
 	clientMutex sync.Mutex
 
-	connContextKey []interface{}
+	connContextKey []any
 
 	onWriteFunc  func(context.Context, *msg.RelayMsgBuf)
 	onReadFunc   func(*msg.RelayMsgBuf)
@@ -185,7 +185,7 @@ func (p *P2pServer) initQuitChs(ctx context.Context) context.Context {
 	return ctx
 }
 
-func (p *P2pServer) AddConnConntextKey(key interface{}) {
+func (p *P2pServer) AddConnConntextKey(key any) {
 	p.connContextKey = append(p.connContextKey, key)
 }
 

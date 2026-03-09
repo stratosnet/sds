@@ -2,7 +2,7 @@ package bls
 
 import (
 	"encoding/json"
-	"io/ioutil"
+	"os"
 )
 
 type KeyPair struct {
@@ -49,12 +49,12 @@ func StoreKeyPair(privateKey, publicKey []byte, fileLocation string) error {
 		return err
 	}
 
-	return ioutil.WriteFile(fileLocation, keyPairJson, 0666)
+	return os.WriteFile(fileLocation, keyPairJson, 0600)
 }
 
 // LoadKeyPair loads a BLS keypair from a file
 func LoadKeyPair(keyPairLocation string) (privateKey, publicKey []byte, err error) {
-	keyPairJson, err := ioutil.ReadFile(keyPairLocation)
+	keyPairJson, err := os.ReadFile(keyPairLocation)
 	if err != nil {
 		return nil, nil, err
 	}

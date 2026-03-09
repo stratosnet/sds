@@ -47,8 +47,8 @@ func (s *SQLite) IsConnected() bool {
 //
 // @params tableName
 // @params columns.  format: []string{"domain", "url"}, attention: when columns are empty, it means all columns
-// @params data... format: []interface{}{ "exsample.com", "/mail" }, same order of columns
-func (s *SQLite) Insert(tableName string, columns []string, data ...[]interface{}) (int64, int64) {
+// @params data... format: []any{ "exsample.com", "/mail" }, same order of columns
+func (s *SQLite) Insert(tableName string, columns []string, data ...[]any) (int64, int64) {
 
 	sql, values, err := sql.DefaultBuilder.Insert(tableName, columns, data...)
 	if err != nil {
@@ -66,9 +66,9 @@ func (s *SQLite) Insert(tableName string, columns []string, data ...[]interface{
 // @params tableName
 // @params where, format:
 //
-//	map[string]interface{}{"id = ?": 1}
-//	map[string]interface{}{"id = ? AND domain = ?": []interface{}{1, "exsample.com"}}
-func (s *SQLite) Delete(tableName string, where map[string]interface{}) int64 {
+//	map[string]any{"id = ?": 1}
+//	map[string]any{"id = ? AND domain = ?": []any{1, "exsample.com"}}
+func (s *SQLite) Delete(tableName string, where map[string]any) int64 {
 
 	sql, values, err := sql.DefaultBuilder.Delete(tableName, where)
 
@@ -85,13 +85,13 @@ func (s *SQLite) Delete(tableName string, where map[string]interface{}) int64 {
 // @params tableName
 // @params data, format:
 //
-//	map[string]interface{}{"url": "/index", "domain": "exsample.com"}
+//	map[string]any{"url": "/index", "domain": "exsample.com"}
 //
 // @params where, format：
 //
-//	map[string]interface{}{"id = ?": 1}
-//	map[string]interface{}{"id = ? AND domain = ?": []interface{}{1, "exsample.com"}}
-func (s *SQLite) Update(tableName string, data, where map[string]interface{}) int64 {
+//	map[string]any{"id = ?": 1}
+//	map[string]any{"id = ? AND domain = ?": []any{1, "exsample.com"}}
+func (s *SQLite) Update(tableName string, data, where map[string]any) int64 {
 
 	sql, values, err := sql.DefaultBuilder.Update(tableName, data, where)
 
@@ -110,10 +110,10 @@ func (s *SQLite) Update(tableName string, data, where map[string]interface{}) in
 // @params params, including：where, group by, having, order by, limit, offset
 // eg.
 //
-//	map[string]interface{}{
+//	map[string]any{
 //			"columns": "id, domain, url",
-//			"where": map[string]interface{}{
-//				"domain = ? AND url = ?": []interface{}{"www.exsample.com", "/mail"},
+//			"where": map[string]any{
+//				"domain = ? AND url = ?": []any{"www.exsample.com", "/mail"},
 //				which is equally as
 //				"domain = ?": "www.exsample.com",
 //				"url = ?": "/mail",
@@ -123,7 +123,7 @@ func (s *SQLite) Update(tableName string, data, where map[string]interface{}) in
 //			"limit": 1,
 //			"offset": 1,
 //	}
-func (s *SQLite) FetchAll(tableName string, params map[string]interface{}) ([]map[string]interface{}, error) {
+func (s *SQLite) FetchAll(tableName string, params map[string]any) ([]map[string]any, error) {
 
 	sql, values, err := sql.DefaultBuilder.Query(tableName, params)
 
@@ -137,19 +137,19 @@ func (s *SQLite) FetchAll(tableName string, params map[string]interface{}) ([]ma
 // FetchOne
 //
 // refer to FetchAll
-func (s *SQLite) FetchOne(tableName string, params map[string]interface{}) (map[string]interface{}, error) {
+func (s *SQLite) FetchOne(tableName string, params map[string]any) (map[string]any, error) {
 
 	params["limit"] = 1
 
 	data, _ := s.FetchAll(tableName, params)
 	if len(data) <= 0 {
-		return map[string]interface{}{}, errors.New("query no results")
+		return map[string]any{}, errors.New("query no results")
 	}
 	return data[0], nil
 }
 
 // Count
-func (s *SQLite) Count(tableName string, params map[string]interface{}) int64 {
+func (s *SQLite) Count(tableName string, params map[string]any) int64 {
 
 	params["columns"] = "COUNT(*) AS total"
 
@@ -169,7 +169,7 @@ func (s *SQLite) Count(tableName string, params map[string]interface{}) int64 {
 }
 
 // Sum
-func (s *SQLite) Sum(tableName string, field string, params map[string]interface{}) int64 {
+func (s *SQLite) Sum(tableName string, field string, params map[string]any) int64 {
 
 	params["columns"] = "SUM(" + field + ") AS total"
 

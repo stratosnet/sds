@@ -13,12 +13,12 @@ type CTable interface {
 	Table
 	GetTimeOut() time.Duration
 	GetCacheKey() string
-	Where() map[string]interface{}
+	Where() map[string]any
 }
 
 // CacheTable
 type CacheTable struct {
-	SmtQueue chan map[string]interface{}
+	SmtQueue chan map[string]any
 	Cache    cache.Cache
 	DataTable
 }
@@ -48,7 +48,7 @@ func (ct *CacheTable) Fetch(table CTable) error {
 // @feature save to cache, and add request to queue
 func (ct *CacheTable) Save(table CTable) error {
 	go func() {
-		storeSmt := map[string]interface{}{
+		storeSmt := map[string]any{
 			"action": "store",
 			"table":  table,
 		}
@@ -61,7 +61,7 @@ func (ct *CacheTable) Save(table CTable) error {
 // @feature update cache and add request to queue
 func (ct *CacheTable) Update(table CTable) error {
 	go func() {
-		storeSmt := map[string]interface{}{
+		storeSmt := map[string]any{
 			"action": "update",
 			"table":  table,
 		}
@@ -77,7 +77,7 @@ func (ct *CacheTable) Trash(table CTable) error {
 	ct.Lock()
 	err := ct.Cache.Delete(table.GetCacheKey())
 	go func() {
-		storeSmt := map[string]interface{}{
+		storeSmt := map[string]any{
 			"action": "remove",
 			"table":  table,
 		}
@@ -129,7 +129,7 @@ func NewCacheTable(cache cache.Cache, dbConf config.Connect) *CacheTable {
 		DataTable: DataTable{
 			driver: New(dbConf),
 		},
-		SmtQueue: make(chan map[string]interface{}, 100),
+		SmtQueue: make(chan map[string]any, 100),
 	}
 
 	go ct.handleSmt()

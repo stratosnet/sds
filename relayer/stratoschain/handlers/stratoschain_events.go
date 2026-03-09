@@ -863,7 +863,7 @@ func processEvmTxEvents(events []abcitypes.Event) (
 	return nil, ""
 }
 
-func postToSP(endpoint string, data interface{}) error {
+func postToSP(endpoint string, data any) error {
 	jsonData, err := json.Marshal(data)
 	if err != nil {
 		return errors.New("Error when trying to marshal data to json: " + err.Error())
@@ -881,7 +881,7 @@ func postToSP(endpoint string, data interface{}) error {
 		return errors.New("Error when calling " + endpoint + " endpoint in SP node: " + err.Error())
 	}
 
-	var res map[string]interface{}
+	var res map[string]any
 	if err = json.NewDecoder(resp.Body).Decode(&res); err != nil {
 		return err
 	}

@@ -14,7 +14,7 @@ var (
 	configTemplate *template.Template
 )
 
-func LoadYamlConfig(s interface{}, path string) error {
+func LoadYamlConfig(s any, path string) error {
 	file, err := os.ReadFile(path)
 	if err != nil {
 		MyLogger.ErrorLog(err)
@@ -27,7 +27,7 @@ func LoadYamlConfig(s interface{}, path string) error {
 	return nil
 }
 
-func LoadTomlConfig(s interface{}, path string) error {
+func LoadTomlConfig(s any, path string) error {
 	file, err := os.ReadFile(path)
 	if err != nil {
 		MyLogger.ErrorLog(err)
@@ -40,7 +40,7 @@ func LoadTomlConfig(s interface{}, path string) error {
 	return nil
 }
 
-func WriteTomlConfig(data interface{}, filePath string) error {
+func WriteTomlConfig(data any, filePath string) error {
 	tomlData, err := toml.Marshal(data)
 	if err != nil {
 		MyLogger.ErrorLog("Error while Marshaling.", err)
@@ -48,7 +48,7 @@ func WriteTomlConfig(data interface{}, filePath string) error {
 	return os.WriteFile(filePath, tomlData, 0644)
 }
 
-func ParseTomlValue(data string) (interface{}, error) {
+func ParseTomlValue(data string) (any, error) {
 	if len(data) == 0 {
 		return "", nil
 	}
@@ -68,7 +68,7 @@ func ParseTomlValue(data string) (interface{}, error) {
 
 // WriteTomlConfigByTemplate renders config using the template and writes it to
 // configFilePath.
-func WriteTomlConfigByTemplate(configFilePath string, config interface{}, customTemplate string) (err error) {
+func WriteTomlConfigByTemplate(configFilePath string, config any, customTemplate string) (err error) {
 	tmpl := template.New("appConfigFileTemplate")
 
 	configTemplate, err = tmpl.Parse(customTemplate)

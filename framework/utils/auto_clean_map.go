@@ -11,7 +11,7 @@ type AutoCleanMap struct {
 }
 
 type MyValue struct {
-	value     interface{}
+	value     any
 	wg        *sync.WaitGroup
 	deletedCh chan bool
 }
@@ -23,7 +23,7 @@ func NewAutoCleanMap(delay time.Duration) *AutoCleanMap {
 	}
 }
 
-func (m *AutoCleanMap) Store(key, value interface{}) {
+func (m *AutoCleanMap) Store(key, value any) {
 	m.Delete(key)
 	wg := &sync.WaitGroup{}
 	deletedCh := make(chan bool, 1)
@@ -47,7 +47,7 @@ func (m *AutoCleanMap) Store(key, value interface{}) {
 	}()
 }
 
-func (m *AutoCleanMap) Load(key interface{}) (interface{}, bool) {
+func (m *AutoCleanMap) Load(key any) (any, bool) {
 	if value, ok := m.myMap.Load(key); ok {
 		myValue := value.(*MyValue)
 		m.pushDelete(myValue.wg)
@@ -57,7 +57,7 @@ func (m *AutoCleanMap) Load(key interface{}) (interface{}, bool) {
 	}
 }
 
-func (m *AutoCleanMap) LoadWithoutPushDelete(key interface{}) (interface{}, bool) {
+func (m *AutoCleanMap) LoadWithoutPushDelete(key any) (any, bool) {
 	if value, ok := m.myMap.Load(key); ok {
 		myValue := value.(*MyValue)
 		return myValue.value, true
@@ -66,7 +66,7 @@ func (m *AutoCleanMap) LoadWithoutPushDelete(key interface{}) (interface{}, bool
 	}
 }
 
-func (m *AutoCleanMap) Delete(key interface{}) {
+func (m *AutoCleanMap) Delete(key any) {
 	if value, ok := m.myMap.Load(key); ok {
 		myValue := value.(*MyValue)
 		m.myMap.Delete(key)
@@ -74,7 +74,7 @@ func (m *AutoCleanMap) Delete(key interface{}) {
 	}
 }
 
-func (m *AutoCleanMap) HashKey(key interface{}) bool {
+func (m *AutoCleanMap) HashKey(key any) bool {
 	_, ok := m.myMap.Load(key)
 	return ok
 }
@@ -89,11 +89,11 @@ func (m *AutoCleanMap) pushDelete(wg *sync.WaitGroup) {
 
 type AutoCleanUnsafeMap struct {
 	delay     time.Duration
-	unsafeMap map[interface{}]interface{}
+	unsafeMap map[any]any
 }
 
 type MyUnsafeValue struct {
-	value     interface{}
+	value     any
 	wg        *sync.WaitGroup
 	deletedCh chan bool
 }
@@ -101,11 +101,11 @@ type MyUnsafeValue struct {
 func NewAutoCleanUnsafeMap(delay time.Duration) *AutoCleanUnsafeMap {
 	return &AutoCleanUnsafeMap{
 		delay:     delay,
-		unsafeMap: make(map[interface{}]interface{}, 0),
+		unsafeMap: make(map[any]any, 0),
 	}
 }
 
-func (m *AutoCleanUnsafeMap) Store(key, value interface{}) {
+func (m *AutoCleanUnsafeMap) Store(key, value any) {
 	m.Delete(key)
 	wg := &sync.WaitGroup{}
 	deletedCh := make(chan bool, 1)
@@ -129,7 +129,7 @@ func (m *AutoCleanUnsafeMap) Store(key, value interface{}) {
 	}()
 }
 
-func (m *AutoCleanUnsafeMap) Load(key interface{}) (interface{}, bool) {
+func (m *AutoCleanUnsafeMap) Load(key any) (any, bool) {
 	if value, ok := m.unsafeMap[key]; ok {
 		myValue := value.(*MyUnsafeValue)
 		m.pushDelete(myValue.wg)
@@ -139,7 +139,7 @@ func (m *AutoCleanUnsafeMap) Load(key interface{}) (interface{}, bool) {
 	}
 }
 
-func (m *AutoCleanUnsafeMap) Delete(key interface{}) {
+func (m *AutoCleanUnsafeMap) Delete(key any) {
 	if value, ok := m.unsafeMap[key]; ok {
 		myValue := value.(*MyUnsafeValue)
 		delete(m.unsafeMap, key)
@@ -147,7 +147,7 @@ func (m *AutoCleanUnsafeMap) Delete(key interface{}) {
 	}
 }
 
-func (m *AutoCleanUnsafeMap) HashKey(key interface{}) bool {
+func (m *AutoCleanUnsafeMap) HashKey(key any) bool {
 	_, ok := m.unsafeMap[key]
 	return ok
 }

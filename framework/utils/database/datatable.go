@@ -26,15 +26,15 @@ const (
 type Table interface {
 	TableName() string
 	PrimaryKey() []string
-	SetData(data map[string]interface{}) (bool, error)
+	SetData(data map[string]any) (bool, error)
 	Event(event int, dt *DataTable)
 }
 
-func Table2Map(table Table) map[string]interface{} {
-	data := make(map[string]interface{})
+func Table2Map(table Table) map[string]any {
+	data := make(map[string]any)
 	fields := reflect.TypeOf(table).Elem()
 	values := reflect.ValueOf(table)
-	for i := 0; i < fields.NumField(); i++ {
+	for i := range fields.NumField() {
 		field := fields.Field(i)
 		index := utils.Camel2Snake(field.Name)
 
@@ -44,14 +44,14 @@ func Table2Map(table Table) map[string]interface{} {
 	return data
 }
 
-func Map2Table(table Table, data map[string]interface{}) (bool, error) {
+func Map2Table(table Table, data map[string]any) (bool, error) {
 	fields := reflect.TypeOf(table).Elem()
 	values := reflect.ValueOf(table)
-	for i := 0; i < fields.NumField(); i++ {
+	for i := range fields.NumField() {
 
 		v := values.Elem().Field(i)
 		if v.Type().Kind() == reflect.Struct {
-			for i := 0; i < v.Type().NumField(); i++ {
+			for i := range v.Type().NumField() {
 				f := v.Type().Field(i)
 				index := utils.Camel2Snake(f.Name)
 				value, ok := data[index]
@@ -72,7 +72,7 @@ func Map2Table(table Table, data map[string]interface{}) (bool, error) {
 }
 
 // LoadTable alias of Map2Table
-func LoadTable(table Table, data map[string]interface{}) (bool, error) {
+func LoadTable(table Table, data map[string]any) (bool, error) {
 	return Map2Table(table, data)
 }
 
@@ -94,7 +94,7 @@ func (dt *DataTable) IsConnected() bool {
 // @params tables, eg. tables := []table.PP
 // @params params, refer to utils/database/drivers/mysql.go
 // @return []Table
-func (dt *DataTable) FetchTables(tables interface{}, params map[string]interface{}) (interface{}, error) {
+func (dt *DataTable) FetchTables(tables any, params map[string]any) (any, error) {
 
 	if !dt.driver.IsConnected() {
 		return nil, errors.New(ConnectFailed)
@@ -139,7 +139,7 @@ func (dt *DataTable) FetchTables(tables interface{}, params map[string]interface
 //
 // @params table
 // @params params, refer to utils/database/drivers/mysql.go
-func (dt *DataTable) FetchTable(table Table, params map[string]interface{}) error {
+func (dt *DataTable) FetchTable(table Table, params map[string]any) error {
 
 	if !dt.driver.IsConnected() {
 		return errors.New(ConnectFailed)
@@ -212,7 +212,7 @@ func (dt *DataTable) UpdateTable(table Table) (bool, error) {
 		}
 	}
 
-	where := make(map[string]interface{})
+	where := make(map[string]any)
 	for _, pkName := range pkNames {
 		pkValue := V.Elem().FieldByName(utils.Snake2Camel(pkName))
 		if pkValue.Interface() == reflect.Zero(pkValue.Type()).Interface() {
@@ -266,7 +266,7 @@ func (dt *DataTable) InsertTable(table Table) (bool, error) {
 	data := Table2Map(table)
 
 	columns := make([]string, 0, len(data))
-	values := make([]interface{}, 0, len(data))
+	values := make([]any, 0, len(data))
 	for col, val := range data {
 		if reflect.TypeOf(val).Kind() == reflect.Struct {
 			delete(data, col)
@@ -326,7 +326,7 @@ func (dt *DataTable) StoreTable(table Table) (bool, error) {
 	data := Table2Map(table)
 
 	columns := make([]string, 0, len(data))
-	values := make([]interface{}, 0, len(data))
+	values := make([]any, 0, len(data))
 	for col, val := range data {
 		if col == "id" {
 			continue
@@ -348,7 +348,7 @@ func (dt *DataTable) StoreTable(table Table) (bool, error) {
 				return false, errors.New(tblName + " no column to update")
 			}
 
-			affectRows := dt.driver.Update(tblName, data, map[string]interface{}{"id = ?": id.Interface()})
+			affectRows := dt.driver.Update(tblName, data, map[string]any{"id = ?": id.Interface()})
 			table.Event(AFTER_UPDATE, dt)
 			return affectRows > 0, nil
 		}
@@ -410,7 +410,7 @@ func (dt *DataTable) DeleteTable(table Table) (bool, error) {
 		}
 	}
 
-	where := make(map[string]interface{})
+	where := make(map[string]any)
 	for _, pkName := range pkNames {
 		pkValue := V.Elem().FieldByName(utils.Snake2Camel(pkName))
 		if pkValue.Interface() == reflect.Zero(pkValue.Type()).Interface() {
@@ -428,7 +428,7 @@ func (dt *DataTable) DeleteTable(table Table) (bool, error) {
 	return false, errors.New("delete fail")
 }
 
-func (dt *DataTable) CountTable(table Table, params map[string]interface{}) (int64, error) {
+func (dt *DataTable) CountTable(table Table, params map[string]any) (int64, error) {
 
 	if !dt.driver.IsConnected() {
 		return 0, errors.New(ConnectFailed)
@@ -457,7 +457,7 @@ func (dt *DataTable) CountTable(table Table, params map[string]interface{}) (int
 }
 
 // SumTable based on column
-func (dt *DataTable) SumTable(table Table, field string, params map[string]interface{}) (int64, error) {
+func (dt *DataTable) SumTable(table Table, field string, params map[string]any) (int64, error) {
 
 	if !dt.driver.IsConnected() {
 		return 0, errors.New(ConnectFailed)
@@ -495,7 +495,7 @@ func (dt *DataTable) GetDriver() drivers.DBDriver {
 
 // NewDataTable
 // @conf two possible format：1. yaml config file path，2. map including all configuration
-func NewDataTable(conf interface{}) *DataTable {
+func NewDataTable(conf any) *DataTable {
 	return &DataTable{
 		driver: New(conf),
 	}

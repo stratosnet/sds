@@ -66,12 +66,12 @@ func (hs *HTTPServ) Start() {
 }
 
 type jsonResult struct {
-	Errcode int         `json:"errcode"`
-	Data    interface{} `json:"data"`
-	Message string      `json:"message"`
+	Errcode int    `json:"errcode"`
+	Data    any    `json:"data"`
+	Message string `json:"message"`
 }
 
-func NewJson(data interface{}, errcode int, msg string) *jsonResult {
+func NewJson(data any, errcode int, msg string) *jsonResult {
 	return &jsonResult{
 		Errcode: errcode,
 		Data:    data,

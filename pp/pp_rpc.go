@@ -20,7 +20,7 @@ var (
 	rpcResultMap = &sync.Map{}
 )
 
-func SetRPCResult(key string, result interface{}) {
+func SetRPCResult(key string, result any) {
 	if result != nil {
 		rpcResultMap.Store(key, result)
 	}

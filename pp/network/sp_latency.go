@@ -1,9 +1,10 @@
 package network
 
 import (
+	"cmp"
 	"context"
 	"math/rand"
-	"sort"
+	"slices"
 	"sync"
 	"time"
 
@@ -134,13 +135,10 @@ func (p *Network) ChangeSp(ctx context.Context) {
 		return
 	}
 
-	sort.Slice(candidateSps, func(i, j int) bool {
-		return candidateSps[i].SpResponseTimeCost < candidateSps[j].SpResponseTimeCost
+	slices.SortFunc(candidateSps, func(a, b CandidateSp) int {
+		return cmp.Compare(a.SpResponseTimeCost, b.SpResponseTimeCost)
 	})
-	nSpsConsidered := LatencyCheckTopSpsConsidered // Select from top n SPs
-	if nSpsConsidered > len(candidateSps) {
-		nSpsConsidered = len(candidateSps)
-	}
+	nSpsConsidered := min(LatencyCheckTopSpsConsidered, len(candidateSps))
 
 	selectedSp := rand.Intn(nSpsConsidered)
 	// exclude the current SP

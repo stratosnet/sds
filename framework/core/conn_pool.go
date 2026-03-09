@@ -34,7 +34,7 @@ func (cp *connPool) Load(id int64) (*ServerConn, bool) {
 }
 
 func (cp *connPool) Range(fn func(id int64, conn *ServerConn) bool) {
-	cp.conns.Range(func(key, value interface{}) bool {
+	cp.conns.Range(func(key, value any) bool {
 		conn := value.(*ServerConn)
 		id := key.(int64)
 		return fn(id, conn)

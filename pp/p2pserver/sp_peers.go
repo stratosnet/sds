@@ -2,7 +2,6 @@ package p2pserver
 
 import (
 	"context"
-	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -141,7 +140,7 @@ func (p *P2pServer) TransferSendMessageToPPServ(ctx context.Context, addr string
 	newCtx := core.CreateContextWithParentReqIdAsReqId(ctx)
 	cmd := header.GetMsgTypeFromId(msgBuf.MSGHead.Cmd)
 	if cmd == nil {
-		return errors.New(fmt.Sprintf("invalid message type %d", msgBuf.MSGHead.Cmd))
+		return errors.Errorf("invalid message type %d", msgBuf.MSGHead.Cmd)
 	}
 	msgBuf.MSGSign = msg.MessageSign{
 		P2pPubKey:  p.GetP2PPublicKey().Bytes(),

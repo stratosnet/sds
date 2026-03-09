@@ -32,8 +32,8 @@ type onCloseFunc func(WriteCloser)
 type onErrorFunc func(WriteCloser)
 type onBadAppVerFunc func(version uint16, cmd uint8, minAppVer uint16) []byte
 type ContextKV struct {
-	Key   interface{}
-	Value interface{}
+	Key   any
+	Value any
 }
 type options struct {
 	onConnect      onConnectFunc
@@ -77,7 +77,7 @@ const (
 	LOG_MODULE_CLOSE      = "close: "
 )
 
-func Mylog(b bool, module string, v ...interface{}) {
+func Mylog(b bool, module string, v ...any) {
 	if b {
 		utils.DebugLogfWithCalldepth(5, "Server Conn: "+module+"%v", v...)
 	}
@@ -241,7 +241,7 @@ func (s *Server) Start(l net.Listener) error {
 		}()
 
 		Mylog(s.opts.logOpen, LOG_MODULE_SERVER, fmt.Sprintf("accepted client %v id: %v total: %v", sc.GetName(), netid, s.ConnsSize()))
-		// s.conns.Range(func(k, v interface{}) bool {
+		// s.conns.Range(func(k, v any) bool {
 		// 	i := k.(int64)
 		// 	c := v.(*ServerConn)
 		// 	Mylog(s.opts.logOpen,"client(%d) %s", i, c.GetName())

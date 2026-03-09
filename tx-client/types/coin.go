@@ -604,7 +604,7 @@ func (coins Coins) IsEqual(coinsB Coins) bool {
 	coins = coins.Sort()
 	coinsB = coinsB.Sort()
 
-	for i := 0; i < len(coins); i++ {
+	for i := range len(coins) {
 		if !coins[i].IsEqual(coinsB[i]) {
 			return false
 		}
@@ -720,7 +720,7 @@ func (coins Coins) negative() Coins {
 
 // removeZeroCoins removes all zero coins from the given coin set in-place.
 func removeZeroCoins(coins Coins) Coins {
-	for i := 0; i < len(coins); i++ {
+	for i := range len(coins) {
 		if coins[i].IsZero() {
 			break
 		} else if i == len(coins)-1 {

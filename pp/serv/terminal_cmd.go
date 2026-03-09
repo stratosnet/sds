@@ -164,20 +164,20 @@ func (api *terminalCmd) Activate(ctx context.Context, param []string) (CmdResult
 
 	if len(param) > 2 {
 		for _, p := range param[2:] {
-			if !strings.Contains(p, "=") {
+			key, value, ok := strings.Cut(p, "=")
+			if !ok {
 				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", p)
 			}
 
-			kv := strings.SplitN(p, "=", 2)
-			switch kv[0] {
+			switch key {
 			case "--gas":
-				gas, err = strconv.ParseUint(kv[1], 10, 64)
+				gas, err = strconv.ParseUint(value, 10, 64)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.New("invalid param --gas. Should be a positive integer")
 				}
 				txFee.Gas = gas
 			default:
-				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", kv[0])
+				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", key)
 			}
 		}
 	}
@@ -234,20 +234,20 @@ func (api *terminalCmd) UpdateDeposit(ctx context.Context, param []string) (CmdR
 
 	if len(param) > 2 {
 		for _, p := range param[2:] {
-			if !strings.Contains(p, "=") {
+			key, value, ok := strings.Cut(p, "=")
+			if !ok {
 				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", p)
 			}
 
-			kv := strings.SplitN(p, "=", 2)
-			switch kv[0] {
+			switch key {
 			case "--gas":
-				gas, err = strconv.ParseUint(kv[1], 10, 64)
+				gas, err = strconv.ParseUint(value, 10, 64)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.New("invalid param --gas. Should be a positive integer")
 				}
 				txFee.Gas = gas
 			default:
-				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", kv[0])
+				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", key)
 			}
 		}
 	}
@@ -332,20 +332,20 @@ func (api *terminalCmd) Deactivate(ctx context.Context, param []string) (CmdResu
 
 	if len(param) > 1 {
 		for _, p := range param[1:] {
-			if !strings.Contains(p, "=") {
+			key, value, ok := strings.Cut(p, "=")
+			if !ok {
 				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", p)
 			}
 
-			kv := strings.SplitN(p, "=", 2)
-			switch kv[0] {
+			switch key {
 			case "--gas":
-				gas, err = strconv.ParseUint(kv[1], 10, 64)
+				gas, err = strconv.ParseUint(value, 10, 64)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.New("invalid param --gas. Should be a positive integer")
 				}
 				txFee.Gas = gas
 			default:
-				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", kv[0])
+				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", key)
 			}
 		}
 	}
@@ -392,25 +392,25 @@ func (api *terminalCmd) Prepay(ctx context.Context, param []string) (CmdResult, 
 
 	if len(param) > 2 {
 		for _, p := range param[2:] {
-			if !strings.Contains(p, "=") {
+			key, value, ok := strings.Cut(p, "=")
+			if !ok {
 				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", p)
 			}
 
-			kv := strings.SplitN(p, "=", 2)
-			switch kv[0] {
+			switch key {
 			case "--beneficiary":
-				beneficiaryAddr, err = fwtypes.WalletAddressFromBech32(kv[1])
+				beneficiaryAddr, err = fwtypes.WalletAddressFromBech32(value)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.New("invalid param --beneficiary. Should be a valid wallet address" + err.Error())
 				}
 			case "--gas":
-				gas, err = strconv.ParseUint(kv[1], 10, 64)
+				gas, err = strconv.ParseUint(value, 10, 64)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.New("invalid param --gas. Should be a positive integer")
 				}
 				txFee.Gas = gas
 			default:
-				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", kv[0])
+				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", key)
 			}
 		}
 	}
@@ -468,19 +468,19 @@ func (api *terminalCmd) Upload(ctx context.Context, param []string) (CmdResult, 
 
 	if len(param) > 1 {
 		for _, p := range param[1:] {
-			if !strings.Contains(p, "=") {
+			key, value, ok := strings.Cut(p, "=")
+			if !ok {
 				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", p)
 			}
 
-			kv := strings.SplitN(p, "=", 2)
-			switch kv[0] {
+			switch key {
 			case "--isEncrypted":
-				isEncrypted, err = strconv.ParseBool(kv[1])
+				isEncrypted, err = strconv.ParseBool(value)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.Errorf("invalid param --isEncrypted. Should be true or false: %v ", err.Error())
 				}
 			case "--nodeTier":
-				tier, err := strconv.ParseUint(kv[1], 10, 32)
+				tier, err := strconv.ParseUint(value, 10, 32)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.Errorf("invalid param --nodeTier. Should be an integer: %v ", err.Error())
 				}
@@ -489,12 +489,12 @@ func (api *terminalCmd) Upload(ctx context.Context, param []string) (CmdResult, 
 				}
 				desiredTier = uint32(tier)
 			case "--allowHigherTier":
-				allowHigherTier, err = strconv.ParseBool(kv[1])
+				allowHigherTier, err = strconv.ParseBool(value)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.Errorf("invalid param --allowHigherTier. Should be true or false: %v ", err.Error())
 				}
 			default:
-				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", kv[0])
+				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", key)
 			}
 		}
 	}
@@ -524,14 +524,14 @@ func (api *terminalCmd) UploadStream(ctx context.Context, param []string) (CmdRe
 
 	if len(param) > 1 {
 		for _, p := range param[1:] {
-			if !strings.Contains(p, "=") {
+			key, value, ok := strings.Cut(p, "=")
+			if !ok {
 				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", p)
 			}
 
-			kv := strings.SplitN(p, "=", 2)
-			switch kv[0] {
+			switch key {
 			case "--nodeTier":
-				tier, err := strconv.ParseUint(kv[1], 10, 32)
+				tier, err := strconv.ParseUint(value, 10, 32)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.Errorf("invalid param --nodeTier. Should be an integer: %v ", err.Error())
 				}
@@ -540,12 +540,12 @@ func (api *terminalCmd) UploadStream(ctx context.Context, param []string) (CmdRe
 				}
 				desiredTier = uint32(tier)
 			case "--allowHigherTier":
-				allowHigherTier, err = strconv.ParseBool(kv[1])
+				allowHigherTier, err = strconv.ParseBool(value)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.Errorf("invalid param --allowHigherTier. Should be true or false: %v ", err.Error())
 				}
 			default:
-				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", kv[0])
+				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", key)
 			}
 		}
 	}
@@ -756,15 +756,15 @@ func (api *terminalCmd) SharePath(ctx context.Context, param []string) (CmdResul
 	ipfsCid := ""
 	if len(param) == 3 {
 		p3 := param[3]
-		if !strings.Contains(p3, "=") {
+		key, value, ok := strings.Cut(p3, "=")
+		if !ok {
 			return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", p3)
 		}
-		kv := strings.SplitN(p3, "=", 2)
-		switch kv[0] {
+		switch key {
 		case "--ipfsCid":
-			ipfsCid = kv[1]
+			ipfsCid = value
 		default:
-			return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", kv[0])
+			return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", key)
 		}
 	}
 	ctx = pp.CreateReqIdAndRegisterRpcLogger(ctx, terminalId)
@@ -823,19 +823,19 @@ func (api *terminalCmd) ShareFile(ctx context.Context, param []string) (CmdResul
 	utils.DebugLog("len of param:", len(param))
 	if len(param) == 4 {
 		p3 := param[3]
-		if !strings.Contains(p3, "=") {
+		key, value, ok := strings.Cut(p3, "=")
+		if !ok {
 			return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", p3)
 		}
-		kv := strings.SplitN(p3, "=", 2)
-		switch kv[0] {
+		switch key {
 		case "--ipfsCid":
-			_, err := cid2.Decode(kv[1])
+			_, err := cid2.Decode(value)
 			if err != nil {
-				return CmdResult{Msg: ""}, errors.Errorf("wrong length param %v.", kv[0])
+				return CmdResult{Msg: ""}, errors.Errorf("wrong length param %v.", key)
 			}
-			ipfsCid = kv[1]
+			ipfsCid = value
 		default:
-			return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", kv[0])
+			return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", key)
 		}
 	}
 
@@ -1096,25 +1096,25 @@ func (api *terminalCmd) Withdraw(ctx context.Context, param []string) (CmdResult
 
 	if len(param) > 2 {
 		for _, p := range param[2:] {
-			if !strings.Contains(p, "=") {
+			key, value, ok := strings.Cut(p, "=")
+			if !ok {
 				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", p)
 			}
 
-			kv := strings.SplitN(p, "=", 2)
-			switch kv[0] {
+			switch key {
 			case "--targetAddr":
-				targetAddr, err = fwtypes.WalletAddressFromBech32(kv[1])
+				targetAddr, err = fwtypes.WalletAddressFromBech32(value)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.New("invalid param --targetAddr. Should be a valid wallet address" + err.Error())
 				}
 			case "--gas":
-				gas, err = strconv.ParseUint(kv[1], 10, 64)
+				gas, err = strconv.ParseUint(value, 10, 64)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.New("invalid param --gas. Should be a positive integer")
 				}
 				txFee.Gas = gas
 			default:
-				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", kv[0])
+				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", key)
 			}
 		}
 	}
@@ -1162,20 +1162,20 @@ func (api *terminalCmd) Send(ctx context.Context, param []string) (CmdResult, er
 
 	if len(param) > 3 {
 		for _, p := range param[3:] {
-			if !strings.Contains(p, "=") {
+			key, value, ok := strings.Cut(p, "=")
+			if !ok {
 				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", p)
 			}
 
-			kv := strings.SplitN(p, "=", 2)
-			switch kv[0] {
+			switch key {
 			case "--gas":
-				gas, err = strconv.ParseUint(kv[1], 10, 64)
+				gas, err = strconv.ParseUint(value, 10, 64)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.New("invalid param --gas. Should be a positive integer")
 				}
 				txFee.Gas = gas
 			default:
-				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", kv[0])
+				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", key)
 			}
 		}
 	}
@@ -1218,30 +1218,30 @@ func (api *terminalCmd) UpdateInfo(ctx context.Context, param []string) (CmdResu
 
 	if len(param) > 1 {
 		for _, p := range param[1:] {
-			if !strings.Contains(p, "=") {
+			key, value, ok := strings.Cut(p, "=")
+			if !ok {
 				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", p)
 			}
 
-			kv := strings.SplitN(p, "=", 2)
-			switch kv[0] {
+			switch key {
 			case "--moniker":
-				moniker = kv[1]
+				moniker = value
 			case "--identity":
-				identity = kv[1]
+				identity = value
 			case "--website":
-				website = kv[1]
+				website = value
 			case "--security_contact":
-				securityContact = kv[1]
+				securityContact = value
 			case "--details":
-				details = kv[1]
+				details = value
 			case "--gas":
-				gas, err = strconv.ParseUint(kv[1], 10, 64)
+				gas, err = strconv.ParseUint(value, 10, 64)
 				if err != nil {
 					return CmdResult{Msg: ""}, errors.New("invalid param --gas. Should be a positive integer")
 				}
 				txFee.Gas = gas
 			default:
-				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", kv[0])
+				return CmdResult{Msg: ""}, errors.Errorf("invalid param %v.", key)
 			}
 		}
 	}

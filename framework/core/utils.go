@@ -1,9 +1,9 @@
 package core
 
 import (
+	cryptorand "crypto/rand"
 	"encoding/binary"
 	"io"
-	"math/rand"
 	"net"
 
 	"github.com/pkg/errors"
@@ -50,7 +50,7 @@ func Pack(privKey, plaintext []byte) ([]byte, error) {
 	// set nonce to 0 when message is non-encrypted packed
 	packHead := make([]byte, EncryptionHeaderSize)
 	if privKey != nil {
-		_, err := rand.Read(packHead[:EncryptionNonceSize])
+		_, err := cryptorand.Read(packHead[:EncryptionNonceSize])
 		if err != nil {
 			return nil, err
 		}

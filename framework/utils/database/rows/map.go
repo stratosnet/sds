@@ -6,30 +6,30 @@ import (
 )
 
 // convert sql response to map
-func ToMaps(rows *sql.Rows) ([]map[string]interface{}, error) {
+func ToMaps(rows *sql.Rows) ([]map[string]any, error) {
 
 	if rows == nil {
-		return []map[string]interface{}{}, errors.New("query no results")
+		return []map[string]any{}, errors.New("query no results")
 	}
 
 	defer rows.Close()
 
 	columns, err := rows.Columns()
 	if err != nil {
-		return []map[string]interface{}{}, err
+		return []map[string]any{}, err
 	}
 	count := len(columns)
-	tableData := make([]map[string]interface{}, 0)
-	values := make([]interface{}, count)
-	valuePointer := make([]interface{}, count)
+	tableData := make([]map[string]any, 0)
+	values := make([]any, count)
+	valuePointer := make([]any, count)
 	for rows.Next() {
 		for i := 0; i < count; i++ {
 			valuePointer[i] = &values[i]
 		}
 		_ = rows.Scan(valuePointer...)
-		entry := make(map[string]interface{})
+		entry := make(map[string]any)
 		for i, col := range columns {
-			var v interface{}
+			var v any
 			val := values[i]
 			b, ok := val.([]byte)
 			if ok {

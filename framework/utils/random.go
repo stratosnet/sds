@@ -30,7 +30,7 @@ func GenerateRandomNumber(start int, end int, count int) []int {
 
 	nums := make([]int, count)
 	taken := make(map[int]bool)
-	for i := 0; i < count; i++ {
+	for i := range count {
 		num := 0
 		for {
 			num = rng.Intn(spread) + start
@@ -51,7 +51,7 @@ func GetRandomString(length int) string {
 	bytes := []byte(str)
 	result := []byte{}
 
-	for i := 0; i < length; i++ {
+	for range length {
 		result = append(result, bytes[rng.Intn(len(bytes))])
 	}
 	return string(result)
@@ -101,7 +101,7 @@ func WeightedRandomSelectMultiple(items []WeightedItem, count int, seed string) 
 
 	var selectedIndices []int
 	var selectedItems []WeightedItem
-	for i := 0; i < count; i++ {
+	for range count {
 		randValue := rng.Float64() * sum
 		cumulated := float64(0)
 		for j, w := range weights {

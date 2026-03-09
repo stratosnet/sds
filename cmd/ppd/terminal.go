@@ -376,7 +376,7 @@ func printLogNotification(nc <-chan utils.LogMsg) {
 }
 
 func destroySub(c *rpc.Client, sub *rpc.ClientSubscription) {
-	//var cleanResult interface{}
+	//var cleanResult any
 	sub.Unsubscribe()
 	//_ = c.Call(&cleanResult, "sdslog_cleanUp")
 }

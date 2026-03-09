@@ -14,7 +14,7 @@ import (
 // 	0.0.2 add sqlite
 
 // New
-func New(conf interface{}) drivers.DBDriver {
+func New(conf any) drivers.DBDriver {
 
 	connectConf := &config.Connect{}
 
@@ -28,7 +28,7 @@ func New(conf interface{}) drivers.DBDriver {
 		if typeOfConf.Kind() == reflect.String {
 			connectConf.LoadConfFromToml(conf.(string))
 		} else if typeOfConf.Kind() == reflect.Map {
-			connectConf.LoadConfFromMap(conf.(map[interface{}]interface{}))
+			connectConf.LoadConfFromMap(conf.(map[any]any))
 		} else {
 			utils.ErrorLog("do not support conf type")
 			return nil
