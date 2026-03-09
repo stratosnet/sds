@@ -97,7 +97,7 @@ func taskMonitorFunc(ctx context.Context) func() {
 			pp.Logf(ctx, "All tasks have been completed, pp service can be stopped.")
 			taskMonitorJob.Cancel()
 		} else {
-			pp.Logf(ctx, fmt.Sprintf("%v ongoing task remaining, do not stop pp service...", totalTaskCnt))
+			pp.Logf(ctx, "%v ongoing task remaining, do not stop pp service...", totalTaskCnt)
 		}
 
 	}

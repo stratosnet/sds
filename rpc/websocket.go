@@ -246,7 +246,7 @@ func (wc *websocketCodec) close() {
 	wc.wg.Wait()
 }
 
-func (wc *websocketCodec) writeJSON(ctx context.Context, v interface{}) error {
+func (wc *websocketCodec) writeJSON(ctx context.Context, v any) error {
 	err := wc.jsonCodec.writeJSON(ctx, v)
 	if err == nil {
 		// Notify pingLoop to delay the next idle ping.
@@ -269,9 +269,7 @@ func (wc *websocketCodec) pingLoop() {
 		case <-wc.closed():
 			return
 		case <-wc.pingReset:
-			if !timer.Stop() {
-				<-timer.C
-			}
+			timer.Stop()
 			timer.Reset(wsPingInterval)
 		case <-timer.C:
 			wc.jsonCodec.encMu.Lock()

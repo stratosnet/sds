@@ -32,7 +32,7 @@ func Register(cmd header.MsgType, handler func(context.Context, WriteCloser)) {
 }
 
 type Handler interface {
-	Handle(context.Context, interface{})
+	Handle(context.Context, any)
 }
 
 type HandlerFunc func(context.Context, WriteCloser)
@@ -164,7 +164,7 @@ func reqIdFromSnowFlake(snowflake int64, msgid uint8) int64 {
 func GenerateNewReqId(msgid uint8) int64 {
 	snowFlake, err := utils.NextSnowFlakeId()
 	if err != nil {
-		utils.FatalLogfAndExit(-3, "Fatal error: "+err.Error())
+		utils.FatalLogfAndExit(-3, "Fatal error: %s", err.Error())
 	}
 	return reqIdFromSnowFlake(snowFlake, msgid)
 }

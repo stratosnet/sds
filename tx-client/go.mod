@@ -1,6 +1,6 @@
 module github.com/stratosnet/sds/tx-client
 
-go 1.19
+go 1.25
 
 require (
 	cosmossdk.io/api v0.3.1

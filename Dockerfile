@@ -10,11 +10,11 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-# Install Go 1.22.12
-RUN wget https://go.dev/dl/go1.22.12.linux-amd64.tar.gz && \
-    tar -C /usr/local -xzf go1.22.12.linux-amd64.tar.gz && \
+# Install Go 1.25.0
+RUN wget https://go.dev/dl/go1.25.0.linux-amd64.tar.gz && \
+    tar -C /usr/local -xzf go1.25.0.linux-amd64.tar.gz && \
     ln -s /usr/local/go/bin/go /usr/bin/go && \
-    rm go1.22.12.linux-amd64.tar.gz
+    rm go1.25.0.linux-amd64.tar.gz
 
 # Set working directory for the build
 WORKDIR /go/src/github.com/stratosnet/sds

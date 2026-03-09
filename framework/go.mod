@@ -1,6 +1,6 @@
 module github.com/stratosnet/sds/framework
 
-go 1.19
+go 1.25
 
 require (
 	github.com/Nik-U/pbc v0.0.0-20181205041846-3e516ca0c5d6
