@@ -1,3 +1,5 @@
+//go:build cgo
+
 package test
 
 import (
@@ -221,7 +223,7 @@ func testCreateResourceNode(t *testing.T, senderKey fwcryptotypes.PrivKey) {
 	}
 	senderAddr := fwtypes.WalletAddress(senderKey.PubKey().Address())
 
-	msg, err := tx.BuildCreateResourceNodeMsg(msgtypes.STORAGE, p2pKey.PubKey(), depositAmt, senderAddr)
+	msg, err := tx.BuildCreateResourceNodeMsg(msgtypes.STORAGE, p2pKey.PubKey(), depositAmt, senderAddr, senderAddr)
 	require.NoError(t, err)
 	signatureKeys := []*txclienttypes.SignatureKey{
 		{Address: senderAddr.String(), PrivateKey: senderKey.Bytes(), Type: txclienttypes.SignatureSecp256k1},

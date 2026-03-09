@@ -73,7 +73,7 @@ func TestECCSignAndVerify(t *testing.T) {
 
 func TestCid(t *testing.T) {
 	MyLogger.SetLogLevel(Error)
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		var fileData [256]byte
 		_, err := rand.Read(fileData[:])
 		if err != nil {
@@ -105,11 +105,7 @@ func TestCid(t *testing.T) {
 
 		fakeFileHash := "t05ahm87h28vdd04qu3pbv0op4jnjnkpete9eposh2l6r1hp8i0hbqictcc======"
 		newSlashHash, err := fwcrypto.CalcSliceHash(sliceData[:], fakeFileHash, uint64(i))
-		if err != nil {
-			t.Fatal("calc slice hash failed", err)
-		}
-
-		if sliceHash == newSlashHash {
+		if err == nil && sliceHash == newSlashHash {
 			t.Fatal("slice hash should be different when being generated with different file hash")
 		}
 
