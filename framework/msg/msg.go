@@ -1,12 +1,8 @@
 package msg
 
 import (
-	"reflect"
-	"unsafe"
-
 	"github.com/stratosnet/sds/framework/msg/header"
 	"github.com/stratosnet/sds/framework/utils"
-	"github.com/stratosnet/sds/framework/utils/cmem"
 )
 
 // RelayMsgBuf application layer internal buffer for msg，
@@ -16,17 +12,12 @@ type RelayMsgBuf struct {
 	MSGSign  MessageSign
 	MSGBody  []byte
 	MSGData  []byte
-
-	Alloc *[]byte
 }
 
 func (r *RelayMsgBuf) PutIntoBuffer(msg *RelayMsgBuf) int {
 	var i = 0
 	totalLength := r.MSGHead.Len + header.MsgHeaderLen + MsgSignLen + uint32(len(msg.MSGData))
-	// allocate memory
-	r.Alloc = cmem.Alloc(uintptr(totalLength))
-	r.MSGData = (*[1 << 30]byte)(unsafe.Pointer(r.Alloc))[:totalLength]
-	(*reflect.SliceHeader)(unsafe.Pointer(&r.MSGData)).Cap = int(totalLength)
+	r.MSGData = make([]byte, totalLength)
 
 	// encode the message into the field MSGData
 	i += r.MSGHead.Encode(r.MSGData[i : i+header.MsgHeaderLen])
@@ -45,7 +36,6 @@ func (r *RelayMsgBuf) PutIntoBuffer(msg *RelayMsgBuf) int {
 }
 
 func (r *RelayMsgBuf) ReleaseAlloc() {
-	cmem.Free(r.Alloc)
 }
 
 func (r *RelayMsgBuf) GetHeader() []byte {

@@ -8,7 +8,7 @@ import (
 	"github.com/stratosnet/sds/framework/utils"
 )
 
-func logDepthWithContext(context context.Context, level utils.LogLevel, calldepth int, v ...interface{}) {
+func logDepthWithContext(context context.Context, level utils.LogLevel, calldepth int, v ...any) {
 	utils.MyLogger.LogDepth(level, calldepth+1, v...)
 
 	if context == nil {
@@ -48,26 +48,26 @@ func CreateReqIdAndRegisterRpcLogger(ctx context.Context, terminalId string) con
 	return core.CreateContextWithReqId(ctx, rpcLoggerReqId)
 }
 
-func Log(ctx context.Context, v ...interface{}) {
+func Log(ctx context.Context, v ...any) {
 	logDepthWithContext(ctx, utils.Info, 4, v...)
 }
 
-func Logf(ctx context.Context, template string, v ...interface{}) {
+func Logf(ctx context.Context, template string, v ...any) {
 	logDepthWithContext(ctx, utils.Info, 4, fmt.Sprintf(template, v...))
 }
 
-func ErrorLog(ctx context.Context, v ...interface{}) {
+func ErrorLog(ctx context.Context, v ...any) {
 	logDepthWithContext(ctx, utils.Error, 4, v...)
 }
 
-func ErrorLogf(ctx context.Context, template string, v ...interface{}) {
+func ErrorLogf(ctx context.Context, template string, v ...any) {
 	logDepthWithContext(ctx, utils.Error, 4, fmt.Errorf(template, v...))
 }
 
-func DebugLog(ctx context.Context, v ...interface{}) {
+func DebugLog(ctx context.Context, v ...any) {
 	logDepthWithContext(ctx, utils.Debug, 4, v...)
 }
 
-func DebugLogf(ctx context.Context, template string, v ...interface{}) {
+func DebugLogf(ctx context.Context, template string, v ...any) {
 	logDepthWithContext(ctx, utils.Debug, 4, fmt.Sprintf(template, v...))
 }
